@@ -230,7 +230,19 @@ body {
 }
 
 .p-dot.offline {
-  background: var(--c-dim);
+  background: var(--c-red);
+}
+
+.p-row.offline .p-name {
+  color: var(--c-red-tint);
+}
+
+.p-row.offline .p-score {
+  color: var(--c-red-soft);
+}
+
+.p-row.offline {
+  background: rgba(var(--c-red-rgb), .06);
 }
 
 .p-name {
@@ -758,6 +770,19 @@ input[type="color"] {
 
 .round-results-table tr:last-child td {
   border-bottom: none;
+}
+
+.round-results-table tr.offline td {
+  background: rgba(var(--c-red-rgb), .07);
+  color: var(--c-red-soft);
+}
+
+.round-results-table tr.offline .team-cell {
+  color: var(--c-red-tint);
+}
+
+.round-results-table tr.offline .round-answer-cell {
+  color: var(--c-red-soft);
 }
 
 .round-results-table th:last-child,

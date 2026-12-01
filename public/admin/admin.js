@@ -79,8 +79,6 @@ socket.on('admin:sync', s => {
   renderSession();
   renderFreeAnswerSetup();
   renderCurrentGame();
-  renderTeams();
-  renderScoreboard();
   renderRoundResults();
   renderPresentation();
   updateAdminTimer();
@@ -99,7 +97,6 @@ socket.on('connect_error', err => {
 const BADGE_COLORS = {
   QUESTION_ACTIVE: 'var(--c-amber)',
   REVEAL: 'var(--c-amber)',
-  LEADERBOARD: 'var(--c-magenta)',
   PODIUM: 'var(--c-magenta)',
   PAUSED: 'var(--c-amber)'
 };
@@ -223,22 +220,6 @@ function opControls(s) {
       return {
         buttons: [
           {
-            label: '▸ SHOW LEADERBOARD',
-            event: 'host:showLeaderboard',
-            primary: true
-          },
-          {
-            label: '× END GAME',
-            event: 'host:end'
-          }
-        ],
-        hint: 'REVIEW ANSWERS · THEN SHOW LEADERBOARD'
-      };
-
-    case 'LEADERBOARD':
-      return {
-        buttons: [
-          {
             label: s.qNum < s.qTotal
               ? '▸ NEXT QUESTION'
               : '▸ FINAL PODIUM',
@@ -252,8 +233,8 @@ function opControls(s) {
         ],
         hint:
           s.qNum < s.qTotal
-            ? `${s.qTotal - s.qNum} QUESTION${s.qTotal - s.qNum === 1 ? '' : 'S'} REMAINING`
-            : 'FINAL QUESTION'
+            ? 'REVIEW ANSWERS · NEXT QUESTION'
+            : 'REVIEW ANSWERS · FINAL PODIUM'
       };
 
     case 'PODIUM':
@@ -358,7 +339,7 @@ function renderPlayers() {
   for (const player of sync.players) {
     const row = document.createElement('div');
 
-    row.className = 'p-row';
+    row.className = 'p-row' + (player.connected ? '' : ' offline');
 
     row.innerHTML = `
       <span class="p-dot ${playerDotClass(player)}"></span>
@@ -379,51 +360,6 @@ function renderPlayers() {
     });
 
     row.appendChild(kick);
-    box.appendChild(row);
-  }
-}
-
-
-function renderTeams() {
-  const box = $('team-list');
-
-  if (!box || !sync) return;
-
-  box.innerHTML = '';
-
-  const players = Array.isArray(sync.players)
-    ? [...sync.players]
-    : [];
-
-  players.sort((a, b) => {
-    if (a.connected !== b.connected) {
-      return a.connected ? -1 : 1;
-    }
-
-    return Number(b.score || 0) - Number(a.score || 0);
-  });
-
-  if (!players.length) {
-    box.innerHTML =
-      '<div class="hint">NO TEAMS CONNECTED</div>';
-
-    return;
-  }
-
-  for (const player of players) {
-    const row = document.createElement('div');
-
-    row.className = 'p-row';
-
-    row.innerHTML = `
-      <span class="p-dot ${playerDotClass(player)}"></span>
-      <span class="p-name">${esc(player.nickname)}</span>
-      <span class="p-type">
-        ${player.connected ? 'CONNECTED' : 'OFFLINE'}
-      </span>
-      <span class="p-score">${fmt(player.score)}</span>
-    `;
-
     box.appendChild(row);
   }
 }
@@ -750,7 +686,7 @@ function timerRemainingMs() {
   ) {
     const elapsed = Date.now() - phaseStart;
 
-    return Math.max(0, phaseLimit - elapsed);
+    return Math.max(0, phaseLimit * 1000 - elapsed);
   }
 
   const remaining = Number(sync.freeAnswerRemainingMs);
@@ -812,7 +748,7 @@ function updateAdminTimer() {
   if (Number.isFinite(limit) && limit > 0) {
     const percent = Math.max(
       0,
-      Math.min(100, remaining / limit * 100)
+      Math.min(100, remaining / (limit * 1000) * 100)
     );
 
     fill.style.width = `${percent}%`;
@@ -1072,6 +1008,10 @@ function renderRoundResults() {
   for (const player of players) {
     const row = document.createElement('tr');
 
+    if (!player.connected) {
+      row.classList.add('offline');
+    }
+
     const teamCell = document.createElement('td');
 
     teamCell.className = 'team-cell';
@@ -1094,7 +1034,6 @@ function renderRoundResults() {
 
       const answer =
         answerResult?.answer ??
-        answerResult?.draft ??
         '';
 
       const correct =
@@ -1136,55 +1075,6 @@ function renderRoundResults() {
 $('results-round')?.addEventListener('change', () => {
   renderRoundResults();
 });
-
-
-/* -------------------------------------------------------------------------- */
-/* SCOREBOARD                                                                 */
-/* -------------------------------------------------------------------------- */
-
-function renderScoreboard() {
-  const list = $('score-list');
-
-  if (!list || !sync) return;
-
-  list.innerHTML = '';
-
-  const players = Array.isArray(sync.players)
-    ? [...sync.players]
-    : [];
-
-  players.sort((a, b) => {
-    const scoreDiff =
-      Number(b.score || 0) -
-      Number(a.score || 0);
-
-    if (scoreDiff !== 0) {
-      return scoreDiff;
-    }
-
-    return String(a.nickname)
-      .localeCompare(String(b.nickname));
-  });
-
-  if (!players.length) {
-    list.innerHTML =
-      '<tr><td colspan="3" class="hint">NO TEAMS</td></tr>';
-
-    return;
-  }
-
-  players.forEach((player, index) => {
-    const row = document.createElement('tr');
-
-    row.innerHTML = `
-      <td>${index + 1}</td>
-      <td>${esc(player.nickname)}</td>
-      <td class="score-cell">${fmt(player.score)}</td>
-    `;
-
-    list.appendChild(row);
-  });
-}
 
 
 /* -------------------------------------------------------------------------- */

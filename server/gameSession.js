@@ -11,7 +11,7 @@ const FREE_ANSWER_RECORDING_TOTAL_MS =
     FREE_ANSWER_RECORDING_GRACE_SECONDS) * 1000;
 
 // In-memory session state machine.
-// LOBBY → QUESTION_ACTIVE → REVEAL → LEADERBOARD → … → PODIUM → LOBBY
+// LOBBY → QUESTION_ACTIVE → REVEAL → … → PODIUM → LOBBY
 //
 // The session never talks to Socket.IO directly: index.js injects a `bus`.
 
@@ -71,9 +71,6 @@ class GameSession {
     //   correct: boolean
     // }
     this.freeAnswerResults = new Map();
-
-    this.prevRanks = null;
-    this.deltas = new Map();
 
     this.clearAuto();
   }
@@ -367,8 +364,6 @@ class GameSession {
     }
 
     this.idx = -1;
-    this.prevRanks = null;
-    this.deltas = new Map();
     this.freeAnswerResults = new Map();
 
     for (
@@ -577,15 +572,11 @@ class GameSession {
 
     this.setFreeAnswerDraft(p, answer);
 
-    const result = this.freeAnswerResults
-      .get(this.idx)
-      ?.get(token);
-
-    if (result) {
-      result.answer = p.freeAnswerDraft;
-    }
-
-    this.bus.adminChanged?.();
+    // Drafts are intentionally kept out of freeAnswerResults: the admin's
+    // round table must only show answers after the player presses SUBMIT
+    // (see submitFreeAnswer / endFreeAnswerQuestion). A draft is preserved
+    // on the player only, so it can be restored on resume or finalized
+    // at the end of the question.
 
     return true;
   }
@@ -1023,8 +1014,7 @@ class GameSession {
       questionIndex > this.idx ||
       ![
         'QUESTION_ACTIVE',
-        'REVEAL',
-        'LEADERBOARD'
+        'REVEAL'
       ].includes(this.state)
     ) {
       return false;
@@ -1170,141 +1160,11 @@ class GameSession {
     }
   }
 
-  // ---- leaderboard / podium ----
-
-  showLeaderboard() {
-    if (
-      this.state !==
-      'REVEAL'
-    ) {
-      return;
-    }
-
-    this.clearAuto();
-
-    const { ranks } =
-      rankPlayers(
-        this.connected()
-      );
-
-    this.deltas =
-      new Map();
-
-    for (
-      const p of this.connected()
-    ) {
-      const prev =
-        this.prevRanks
-          ? this.prevRanks.get(
-              p.token
-            )
-          : null;
-
-      this.deltas.set(
-        p.token,
-        prev
-          ? prev -
-            ranks.get(
-              p.token
-            )
-          : null
-      );
-    }
-
-    this.prevRanks =
-      ranks;
-
-    this.state =
-      'LEADERBOARD';
-
-    this.bus.leaderboard(
-      this.leaderboardPayload()
-    );
-
-    for (
-      const p of this.connected()
-    ) {
-      if (p.socketId) {
-        this.bus.personalRank(
-          p,
-          {
-            rank:
-              ranks.get(
-                p.token
-              ),
-
-            score:
-              p.score,
-
-            phase:
-              'leaderboard'
-          }
-        );
-      }
-    }
-
-    if (
-      this.settings()
-        .autoAdvance
-    ) {
-      this.autoTimer =
-        setTimeout(
-          () => this.next(),
-          5000
-        );
-    }
-  }
-
-  leaderboardPayload() {
-    const { list, ranks } =
-      rankPlayers(
-        this.connected()
-      );
-
-    return {
-      standings:
-        list.map(p => ({
-          rank:
-            ranks.get(
-              p.token
-            ),
-
-          nickname:
-            p.nickname,
-
-          score:
-            p.score,
-
-          delta:
-            this.deltas.has(
-              p.token
-            )
-              ? this.deltas.get(
-                  p.token
-                )
-              : null
-        })),
-
-      afterQuestion:
-        this.idx + 1,
-
-      totalQuestions:
-        this.order.length,
-
-      remaining:
-        Math.max(
-          0,
-          this.order.length -
-            this.idx -
-            1
-        )
-    };
-  }
+  // ---- podium ----
 
   next() {
     if (
-      this.state !==
-      'LEADERBOARD'
+      this.state !== 'REVEAL'
     ) {
       return;
     }
@@ -1515,12 +1375,6 @@ class GameSession {
 
       snap.answered =
         this.answeredCount();
-    } else if (
-      this.state ===
-      'LEADERBOARD'
-    ) {
-      snap.leaderboard =
-        this.leaderboardPayload();
     } else if (
       this.state ===
       'PODIUM'

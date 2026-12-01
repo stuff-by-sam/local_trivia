@@ -82,47 +82,6 @@
       </section>
 
 
-      <!-- ROUND RESULTS -->
-      <section class="panel">
-        <div class="panel-head">┌ ROUND RESULTS</div>
-
-        <div class="panel-body gap11">
-
-          <label class="field">
-            <span class="field-label">SELECT ROUND</span>
-
-            <select id="results-round">
-              <option value="">NO ROUNDS</option>
-            </select>
-          </label>
-
-          <div class="round-results-wrap">
-            <table class="grading-table round-results-table">
-              <thead id="round-results-head">
-                <tr>
-                  <th>TEAM</th>
-                  <th>RESULT</th>
-                </tr>
-              </thead>
-
-              <tbody id="round-results-body">
-                <tr>
-                  <td colspan="2" class="empty-cell">
-                    WAITING FOR GAME
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="hint">
-            CLICK AN ANSWER TO TOGGLE +1 POINT
-          </div>
-
-        </div>
-      </section>
-
-
       <!-- PRESENTATION -->
       <section class="panel">
         <div class="panel-head">┌ PRESENTATION</div>
@@ -228,34 +187,41 @@
       </section>
 
 
-      <!-- ALL TEAMS -->
+      <!-- ROUND RESULTS -->
       <section class="panel">
-        <div class="panel-head">┌ TEAMS</div>
+        <div class="panel-head">┌ ROUND RESULTS</div>
 
-        <div class="panel-body">
-          <div class="player-list" id="team-list"></div>
-        </div>
-      </section>
+        <div class="panel-body gap11">
 
+          <label class="field">
+            <span class="field-label">SELECT ROUND</span>
 
-      <!-- SCOREBOARD -->
-      <section class="panel">
-        <div class="panel-head">┌ SCOREBOARD</div>
+            <select id="results-round">
+              <option value="">NO ROUNDS</option>
+            </select>
+          </label>
 
-        <div class="panel-body">
-
-          <div class="grading-table-wrap">
-            <table class="grading-table">
-              <thead>
+          <div class="round-results-wrap">
+            <table class="grading-table round-results-table">
+              <thead id="round-results-head">
                 <tr>
-                  <th>#</th>
                   <th>TEAM</th>
-                  <th>SCORE</th>
+                  <th>RESULT</th>
                 </tr>
               </thead>
 
-              <tbody id="score-list"></tbody>
+              <tbody id="round-results-body">
+                <tr>
+                  <td colspan="2" class="empty-cell">
+                    WAITING FOR GAME
+                  </td>
+                </tr>
+              </tbody>
             </table>
+          </div>
+
+          <div class="hint">
+            CLICK AN ANSWER TO TOGGLE +1 POINT
           </div>
 
         </div>

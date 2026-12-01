@@ -11,7 +11,6 @@ const SCREENS = [
   's-wait',
   's-question',
   's-result',
-  's-rank',
   's-final'
 ];
 
@@ -402,12 +401,6 @@ function applySnapshot(snap) {
       }
       break;
 
-    case 'LEADERBOARD':
-      countdown.stop();
-      resetFreeAnswerState();
-      renderRank(me.rank, me.score);
-      break;
-
     case 'PODIUM':
       countdown.stop();
       resetFreeAnswerState();
@@ -671,7 +664,7 @@ socket.on('questionEnd', () => {
   $('q-warning').hidden = true;
 });
 
-// ---- reveal / leaderboard / podium ----
+// ---- reveal / podium ----
 
 socket.on('personalResult', r => {
   me.score = r.totalScore;
@@ -699,17 +692,8 @@ socket.on('personalRank', d => {
 
   if (d.phase === 'podium') {
     renderFinal(d.rank, d.score);
-  } else {
-    renderRank(d.rank, d.score);
   }
 });
-
-function renderRank(rank, score) {
-  $('k-rank').textContent = '#' + (rank || '—');
-  $('k-score').textContent = `${fmt(score)} PTS`;
-
-  show('s-rank');
-}
 
 function renderFinal(rank, score) {
   $('f-rank').textContent = '#' + (rank || '—');

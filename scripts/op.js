@@ -1,7 +1,7 @@
 'use strict';
 
 /* One-shot operator command for testing:
-     node scripts/op.js <start|next|lb|skip|endround|end|new> [url] */
+     node scripts/op.js <start|next|skip|endround|end|new> [url] */
 
 const { io } = require('socket.io-client');
 
@@ -10,7 +10,6 @@ const URL = process.argv[3] || 'http://localhost:3000';
 const MAP = {
   start: 'host:start',
   next: 'host:next',
-  lb: 'host:showLeaderboard',
   skip: 'host:skip',
   endround: 'host:endRound',
   end: 'host:end',

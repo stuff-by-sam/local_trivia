@@ -100,19 +100,6 @@ html, body { margin: 0; padding: 0; background: var(--bg-deep); height: 100%; ov
 .r-bar { height: 100%; transition: width .5s ease; }
 .foot-hint { font-size: 1.6cqw; color: var(--c-dim); }
 
-/* LEADERBOARD */
-.lb-title { font-size: 2.6cqw; color: var(--c-green); letter-spacing: .2cqw; text-shadow: 0 0 .8cqw rgba(var(--c-green-rgb), .6); }
-.lb-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .9cqw; }
-.lb-row { display: flex; align-items: baseline; gap: 1.5cqw; font-size: 2.4cqw; color: var(--c-text); }
-.lb-row.first { font-size: 2.9cqw; color: var(--c-amber); text-shadow: 0 0 .8cqw rgba(var(--c-amber-rgb), .5); }
-.lb-rank { width: 5cqw; flex: none; }
-.lb-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-delta { width: 6cqw; flex: none; font-size: 1.9cqw; }
-.lb-delta.up { color: var(--c-green); }
-.lb-delta.down { color: var(--c-red); }
-.lb-delta.flat { color: var(--c-dim); }
-.lb-score { width: 12cqw; text-align: right; flex: none; }
-
 /* PODIUM */
 .pod-title {
   text-align: center;

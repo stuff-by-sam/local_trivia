@@ -254,7 +254,6 @@ body {
   margin-top: 14px;
 }
 
-#s-rank .waiting,
 #s-final .waiting {
   font-size: 15px;
   margin-top: 0;
@@ -506,13 +505,6 @@ body {
   color: var(--c-cyan);
 }
 
-.pos-rank {
-  font-size: 64px;
-  color: var(--c-cyan);
-  text-shadow: 0 0 16px rgba(var(--c-cyan-rgb), .5);
-  line-height: 1;
-}
-
 .final-rank {
   font-size: 58px;
   color: var(--c-amber);
@@ -525,6 +517,3 @@ body {
   color: var(--c-text-bright);
 }
 
-#s-rank {
-  gap: 6px;
-}

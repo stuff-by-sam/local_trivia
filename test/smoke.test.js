@@ -1,7 +1,7 @@
 'use strict';
 
 /* End-to-end smoke test: boots a real server on a scratch database, drives it
-   with real Socket.IO clients, and plays a question through to the leaderboard.
+   with real Socket.IO clients, and plays a question through to its end.
 
    It covers the parts that are expensive to get wrong at a party — a player
    can't join, scoring is upside down, the question never ends — plus the
@@ -171,16 +171,6 @@ test('a full question plays out and scores correctly', async () => {
   assert.equal(bob.results[0].correct, false);
   assert.equal(bob.results[0].points, 0, 'a wrong answer scores nothing');
   assert.equal(alice.results[0].rank, 1, 'the only correct answer leads');
-
-  const board = await (async () => {
-    const p = waitFor(admin, 'leaderboard');
-    admin.emit('host:showLeaderboard');
-    return p;
-  })();
-  assert.ok(board, 'leaderboard is emitted');
-  assert.equal(board.standings.length, 3);
-  assert.equal(board.standings[0].nickname, 'ALICE');
-  assert.ok(board.standings[0].score > board.standings[1].score);
 
   for (const p of players) p.socket.close();
   admin.close();

@@ -208,15 +208,6 @@ const bus = {
     }
   },
 
-  leaderboard(payload) {
-    io
-      .to('presenters')
-      .to('admins')
-      .emit('leaderboard', payload);
-
-    pushAdmins();
-  },
-
   personalRank(player, payload) {
     if (player.socketId) {
       io
@@ -497,13 +488,6 @@ io.on('connection', socket => {
     'host:next',
     asAdmin(() => {
       session.next();
-    })
-  );
-
-  on(
-    'host:showLeaderboard',
-    asAdmin(() => {
-      session.showLeaderboard();
     })
   );
 

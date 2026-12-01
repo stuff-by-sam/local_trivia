@@ -5,8 +5,8 @@
      node scripts/autohost.js [--bots 3] [--questions 3] [--wait NICKNAME] [url]
 
    Joins bot players, optionally waits for NICKNAME to join, then plays the
-   operator: start → (question ends) → leaderboard → next … → podium. Prints
-   one line per phase so a harness can react, starting with `pin <PIN>`.
+   operator: start → (question ends) → next … → podium. Prints one line per
+   phase so a harness can react, starting with `pin <PIN>`.
    Operator events are loopback-only, so run it on the machine hosting the
    server. */
 
@@ -21,7 +21,7 @@ const BOTS = Number(flag('--bots', 3));
 const QUESTIONS = Number(flag('--questions', 3));
 const WAIT_FOR = flag('--wait', '');
 const URL = args[0] || 'http://localhost:3000';
-const PAUSE_MS = 3000; // how long the reveal and the leaderboard each stay up
+const PAUSE_MS = 3000; // how long the reveal stays up
 
 const say = line => console.log(line);
 const connect = () => io(URL, { transports: ['websocket'], forceNew: true });
@@ -77,8 +77,6 @@ admin.on('admin:sync', snap => {
   clearTimeout(timer);
   if (state === 'REVEAL') {
     played++;
-    timer = setTimeout(() => admin.emit('host:showLeaderboard'), PAUSE_MS);
-  } else if (state === 'LEADERBOARD') {
     timer = setTimeout(() => admin.emit(played >= QUESTIONS ? 'host:end' : 'host:next'), PAUSE_MS);
   } else if (state === 'PODIUM') {
     setTimeout(() => process.exit(0), PAUSE_MS);

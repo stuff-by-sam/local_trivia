@@ -17,7 +17,6 @@ const V = {
   q: null,
   answered: { answered: 0, total: 0 },
   reveal: null,
-  lb: null,
   podium: null,
   phase: 'active',
   phaseRemainingMs: null,
@@ -148,10 +147,6 @@ socket.on('present:sync', snap => {
     V.reveal = snap.reveal;
   }
 
-  if (snap.leaderboard) {
-    V.lb = snap.leaderboard;
-  }
-
   if (snap.podium) {
     V.podium = snap.podium;
   }
@@ -247,14 +242,6 @@ socket.on('questionEnd', data => {
   SFX.play('reveal');
 });
 
-socket.on('leaderboard', data => {
-  V.state = 'LEADERBOARD';
-  V.lb = data;
-
-  render();
-  SFX.play('lb');
-});
-
 socket.on('gameOver', data => {
   stopCountdown();
 
@@ -303,7 +290,6 @@ const RENDERERS = {
   LOBBY: renderLobby,
   QUESTION_ACTIVE: renderActive,
   REVEAL: renderReveal,
-  LEADERBOARD: renderLeaderboard,
   PODIUM: renderPodium
 };
 
@@ -701,87 +687,13 @@ function renderReveal() {
       </div>
 
       <div class="foot-hint">
-        OPERATOR ▸ SHOW LEADERBOARD
-      </div>
-    </div>
-  `;
-}
-
-// ---- leaderboard / podium ----
-
-function rankDelta(delta) {
-  if (delta == null || delta === 0) {
-    return {
-      text: '—',
-      cls: 'flat'
-    };
-  }
-
-  return delta > 0
-    ? {
-        text: `▲${delta}`,
-        cls: 'up'
-      }
-    : {
-        text: `▼${-delta}`,
-        cls: 'down'
-      };
-}
-
-const LB_ROWS = 8;
-
-function renderLeaderboard() {
-  const lb = V.lb;
-
-  if (!lb || !Array.isArray(lb.standings)) {
-    stage.innerHTML = `
-      <div class="pad">
-        <div class="hrow">
-          <span class="lb-title">STANDINGS</span>
-        </div>
-      </div>
-    `;
-
-    return;
-  }
-
-  const rows = lb.standings
-    .slice(0, LB_ROWS)
-    .map(row => {
-      const delta = rankDelta(row.delta);
-
-      return `
-        <div class="lb-row${row.rank === 1 ? ' first' : ''}">
-          <span class="lb-rank">${pad(row.rank)}</span>
-          <span class="lb-name">${esc(row.nickname)}</span>
-          <span class="lb-delta ${delta.cls}">${delta.text}</span>
-          <span class="lb-score">${fmt(row.score)}</span>
-        </div>
-      `;
-    })
-    .join('');
-
-  stage.innerHTML = `
-    <div class="pad tight">
-      <div class="hrow">
-        <span class="lb-title">
-          STANDINGS · AFTER Q.${lb.afterQuestion}
-        </span>
-
-        <span class="h-cat">
-          ${lb.totalQuestions} QUESTIONS TOTAL
-        </span>
-      </div>
-
-      <div class="rule"></div>
-      <div class="lb-list">${rows}</div>
-
-      <div class="foot-hint">
         OPERATOR ▸ NEXT QUESTION
       </div>
     </div>
   `;
 }
+
+// ---- podium ----
 
 // Pedestal styling for 1st / 2nd / 3rd.
 const PODIUM_STEPS = {
