@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
   >
   <meta name="theme-color" content="#04080a">
-  <title>TRIVIA</title>
+  <title>МАРАФОН ПО КВРМ</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/shared/theme.css">
   <link rel="stylesheet" href="/play/play.css">
@@ -17,13 +17,13 @@
   <main id="screen">
 
     <section id="s-join" class="scr">
-      <div class="logo">TRIVIA</div>
-      <div class="join-label ui">JOIN THE ROOM</div>
+      <div class="logo">МАРАФОН ПО КВРМ</div>
+      <div class="join-label ui">ВОЙТИ В КОМНАТУ</div>
       <div id="kicked-msg" class="kicked ui" hidden></div>
 
       <input
         id="in-pin"
-        placeholder="GAME PIN"
+        placeholder="КОД ИГРЫ"
         maxlength="6"
         inputmode="numeric"
         autocomplete="off"
@@ -31,7 +31,7 @@
 
       <input
         id="in-nick"
-        placeholder="NICKNAME"
+        placeholder="НАЗВАНИЕ КОМАНДЫ"
         maxlength="20"
         autocomplete="off"
       >
@@ -39,48 +39,48 @@
       <label class="agree ui">
         <input type="checkbox" id="in-agree">
         <span>
-          I AGREE TO THE
+          Я ПРИНИМАЮ
           <a
             href="/play/terms.html"
             target="_blank"
             rel="noopener"
-          >TERMS OF USE</a>:
-          NO OBJECTIONABLE CONTENT, NO ABUSIVE PLAYERS
+          >УСЛОВИЯ ИСПОЛЬЗОВАНИЯ</a>:
+          БЕЗ НЕДОПУСТИМОГО КОНТЕНТА И НАРУШИТЕЛЕЙ
         </span>
       </label>
 
-      <button id="btn-join" disabled>JOIN ▸</button>
+      <button id="btn-join" disabled>ВОЙТИ ▸</button>
 
       <div id="join-err" class="join-err ui" hidden></div>
       <div id="join-foot" class="join-foot ui">
-        PIN IS ON THE BIG SCREEN
+        КОД ИГРЫ — НА БОЛЬШОМ ЭКРАНЕ
       </div>
     </section>
 
     <section id="s-lobby" class="scr center" hidden>
-      <div class="mini-label ui">YOU'RE IN</div>
+      <div class="mini-label ui">ВЫ В ИГРЕ</div>
       <div id="lb-name" class="you-name"></div>
       <div id="lb-count" class="soft-16"></div>
 
       <div class="waiting">
-        WAITING FOR HOST<span class="blink">_</span>
+        ЖДЁМ ВЕДУЩЕГО<span class="blink">_</span>
       </div>
 
       <a
         class="report-link ui"
         href="#"
         data-report="game"
-      >REPORT THIS GAME</a>
+      >ПОЖАЛОВАТЬСЯ НА ИГРУ</a>
     </section>
 
     <section id="s-wait" class="scr center" hidden>
-      <div class="hold-tight">HOLD TIGHT</div>
+      <div class="hold-tight">ПРИГОТОВЬТЕСЬ</div>
       <div class="wait-copy">
-        YOU'LL JUMP IN ON THE<br>
-        NEXT QUESTION
+        ВЫ ВКЛЮЧИТЕСЬ СО<br>
+        СЛЕДУЮЩЕГО ВОПРОСА
       </div>
       <div class="wait-muted">
-        SCORES START THEN<span class="blink">_</span>
+        ОЧКИ НАЧНУТСЯ ТОГДА<span class="blink">_</span>
       </div>
     </section>
 
@@ -107,6 +107,10 @@
         ЗАПИСЬ ОТВЕТА
       </div>
 
+      <div id="net-block" class="net-block ui" hidden>
+        ОТКЛЮЧИТЕ ПЕРЕДАЧУ ДАННЫХ — ИНТЕРНЕТ ЗАПРЕЩЁН
+      </div>
+
       <div id="q-answer-wrap" class="q-answer-wrap">
         <textarea
           id="q-answer"
@@ -131,7 +135,7 @@
         class="report-link ui"
         href="#"
         data-report="question"
-      >REPORT QUESTION</a>
+      >ПОЖАЛОВАТЬСЯ НА ВОПРОС</a>
     </section>
 
     <section id="s-result" class="scr center" hidden>
@@ -142,13 +146,13 @@
     </section>
 
     <section id="s-final" class="scr center" hidden>
-      <div class="mini-label ui">FINAL RESULT</div>
+      <div class="mini-label ui">ИТОГОВЫЙ РЕЗУЛЬТАТ</div>
       <div id="f-rank" class="final-rank"></div>
       <div id="f-name" class="final-name"></div>
       <div id="f-score" class="soft-17"></div>
 
       <div class="waiting mt10">
-        GG<span class="blink">_</span>
+        КОНЕЦ<span class="blink">_</span>
       </div>
     </section>
 
@@ -159,7 +163,7 @@
     class="link-lost ui"
     hidden
   >
-    CONNECTION LOST — RECONNECTING<span class="blink">_</span>
+    СВЯЗЬ ПОТЕРЯНА — ПЕРЕПОДКЛЮЧЕНИЕ<span class="blink">_</span>
   </div>
 
   <div class="scanlines"></div>

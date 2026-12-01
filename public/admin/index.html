@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TRIVIA — ADMIN</title>
+  <title>МАРАФОН ПО КВРМ — АДМИНКА</title>
 
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/shared/theme.css">
@@ -21,59 +21,68 @@
 
       <!-- SESSION -->
       <section class="panel">
-        <div class="panel-head">┌ SESSION CONTROL</div>
+        <div class="panel-head">┌ УПРАВЛЕНИЕ СЕССИЕЙ</div>
 
         <div class="panel-body">
           <div class="badge-row">
-            <span id="state-badge" class="badge">● LOBBY</span>
+            <span id="state-badge" class="badge">● ЛОББИ</span>
 
             <span class="kv">
-              PIN <span id="pin" class="amber">····</span>
+              ПИН <span id="pin" class="amber">····</span>
             </span>
 
-            <span class="kv" id="progress">READY</span>
+            <span class="kv" id="progress">ГОТОВО</span>
           </div>
 
           <div class="btn-row" id="op-btns"></div>
 
           <div class="hint" id="op-hint"></div>
 
+          <div class="mode-panel" id="mode-panel" hidden>
+            <div class="mode-label">РЕЖИМ ВОПРОСОВ</div>
+            <div class="mode-btns">
+              <button class="btn xs mode-btn" data-mode="normal">ОБЫЧНЫЙ</button>
+              <button class="btn xs mode-btn" data-mode="blitz">БЛИЦ</button>
+              <button class="btn xs mode-btn" data-mode="duplet">ДУПЛЕТ</button>
+            </div>
+          </div>
+
           <div class="player-list" id="player-list"></div>
         </div>
       </section>
 
 
-      <!-- FREE ANSWER GAME -->
+      <!-- ИГРА СО СВОБОДНЫМ ОТВЕТОМ -->
       <section class="panel">
-        <div class="panel-head">┌ FREE ANSWER GAME</div>
+        <div class="panel-head">┌ ИГРА СО СВОБОДНЫМ ОТВЕТОМ</div>
 
         <div class="panel-body gap11">
 
           <div class="field">
-            <span class="field-label">ROUNDS</span>
+            <span class="field-label">ТУРЫ</span>
             <div id="free-rounds"></div>
           </div>
 
           <div class="btn-row">
             <button class="btn sm" id="free-add-round">
-              + ADD ROUND
+              + ДОБАВИТЬ ТУР
             </button>
 
             <button class="btn sm primary" id="free-save">
-              SAVE GAME
+              СОХРАНИТЬ ИГРУ
             </button>
 
             <button class="btn sm danger-hover" id="free-clear">
-              CLEAR
+              ОЧИСТИТЬ
             </button>
           </div>
 
           <div class="hint lh">
-            NORMAL = 1 × 60S · DUPLET = 2 × 30S · BLITZ = 3 × 20S
+            ОБЫЧНЫЙ = 1 × 60 СЕК · ДУПЛЕТ = 2 × 30 СЕК · БЛИЦ = 3 × 20 СЕК
           </div>
 
           <div class="hint">
-            AFTER ACTIVE TIME: 10S RECORDING PHASE
+            ПОСЛЕ ОСНОВНОГО ВРЕМЕНИ: ФАЗА ЗАПИСИ 10 СЕК
           </div>
 
           <div class="hint" id="free-save-msg" hidden></div>
@@ -82,40 +91,40 @@
       </section>
 
 
-      <!-- PRESENTATION -->
+      <!-- ПРЕЗЕНТЕР -->
       <section class="panel">
-        <div class="panel-head">┌ PRESENTATION</div>
+        <div class="panel-head">┌ ПРЕЗЕНТЕР</div>
 
         <div class="panel-body gap11">
 
           <label class="field">
             <span class="field-label">
-              GAME NAME — SHOWN AS TRIVIA//<span id="bank-name-preview">LOCAL BROADCAST</span>
+              НАЗВАНИЕ ИГРЫ — ПОКАЗЫВАЕТСЯ КАК МАРАФОН ПО КВРМ//<span id="bank-name-preview">МАРАФОН ПО КВРМ</span>
             </span>
 
             <input
               id="set-bankname"
               maxlength="28"
-              placeholder="LOCAL BROADCAST">
+              placeholder="МАРАФОН ПО КВРМ">
           </label>
 
 
           <div class="field">
-            <span class="field-label">ACCENT COLOR</span>
+            <span class="field-label">АКЦЕНТНЫЙ ЦВЕТ</span>
 
             <div class="accent-row">
               <input
                 type="color"
                 id="set-accent"
                 value="#56ff8a"
-                title="pick an accent color">
+                title="выбрать акцентный цвет">
 
               <span class="accent-hex" id="accent-hex">
                 #56ff8a
               </span>
 
               <button class="btn xs" id="accent-reset">
-                RESET TO GREEN
+                СБРОСИТЬ НА ЗЕЛЁНЫЙ
               </button>
             </div>
 
@@ -125,7 +134,7 @@
             </div>
 
             <div class="hint">
-              RETINTS EVERY SCREEN LIVE
+              ПЕРЕКРАШИВАЕТ ВСЕ ЭКРАНЫ ВРЕМЕННО
             </div>
           </div>
 
@@ -138,28 +147,28 @@
     <!-- RIGHT COLUMN -->
     <div class="col">
 
-      <!-- CURRENT GAME -->
+      <!-- ТЕКУЩАЯ ИГРА -->
       <section class="panel">
-        <div class="panel-head">┌ CURRENT GAME</div>
+        <div class="panel-head">┌ ТЕКУЩАЯ ИГРА</div>
 
         <div class="panel-body gap11">
 
           <div class="badge-row">
             <span class="kv">
-              ROUND <span id="current-round" class="amber">—</span>
+              ТУР <span id="current-round" class="amber">—</span>
             </span>
 
             <span class="kv">
-              QUESTION <span id="current-question" class="amber">—</span>
+              ВОПРОС <span id="current-question" class="amber">—</span>
             </span>
 
             <span class="kv">
-              TYPE <span id="current-type">—</span>
+              ТИП <span id="current-type">—</span>
             </span>
           </div>
 
           <div class="hint" id="current-phase">
-            WAITING FOR GAME
+            ЖДЁМ ИГРУ
           </div>
 
           <!-- ADMIN TIMER -->
@@ -167,7 +176,7 @@
 
             <div class="admin-timer-head">
               <span class="field-label">
-                QUESTION TIMER
+                ТАЙМЕР ВОПРОСА
               </span>
 
               <span id="admin-timer">
@@ -187,17 +196,17 @@
       </section>
 
 
-      <!-- ROUND RESULTS -->
+      <!-- РЕЗУЛЬТАТЫ ТУРА -->
       <section class="panel">
-        <div class="panel-head">┌ ROUND RESULTS</div>
+        <div class="panel-head">┌ РЕЗУЛЬТАТЫ ТУРА</div>
 
         <div class="panel-body gap11">
 
           <label class="field">
-            <span class="field-label">SELECT ROUND</span>
+            <span class="field-label">ВЫБРАТЬ ТУР</span>
 
             <select id="results-round">
-              <option value="">NO ROUNDS</option>
+              <option value="">НЕТ ТУРОВ</option>
             </select>
           </label>
 
@@ -205,15 +214,15 @@
             <table class="grading-table round-results-table">
               <thead id="round-results-head">
                 <tr>
-                  <th>TEAM</th>
-                  <th>RESULT</th>
+                  <th>КОМАНДА</th>
+                  <th>РЕЗУЛЬТАТ</th>
                 </tr>
               </thead>
 
               <tbody id="round-results-body">
                 <tr>
                   <td colspan="2" class="empty-cell">
-                    WAITING FOR GAME
+                    ЖДЁМ ИГРУ
                   </td>
                 </tr>
               </tbody>
@@ -221,7 +230,7 @@
           </div>
 
           <div class="hint">
-            CLICK AN ANSWER TO TOGGLE +1 POINT
+            НАЖМИТЕ НА ОТВЕТ, ЧТОБЫ ПЕРЕКЛЮЧИТЬ +1 ОЧКО
           </div>
 
         </div>

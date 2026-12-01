@@ -233,6 +233,18 @@ body {
   background: var(--c-red);
 }
 
+.p-dot.has-network {
+  background: var(--c-purple);
+}
+
+.p-row.has-network {
+  background: rgba(var(--c-purple-rgb), .14);
+}
+
+.p-row.has-network .p-name {
+  color: var(--c-purple);
+}
+
 .p-row.offline .p-name {
   color: var(--c-red-tint);
 }
@@ -305,6 +317,71 @@ body {
   font-size: 9px;
   color: var(--c-dim);
   letter-spacing: 1px;
+}
+
+/* Free-answer round config: one row per round with a question-count input. */
+.free-round {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.free-round-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--c-text-soft);
+}
+
+.free-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.free-count span {
+  font-size: 9px;
+  color: var(--c-dim);
+  letter-spacing: 1px;
+}
+
+.free-count input {
+  max-width: 70px;
+  text-align: center;
+}
+
+/* The 3-button question-mode panel (ОБЫЧНЫЙ / БЛИЦ / ДУПЛЕТ). */
+.mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px dashed var(--c-dim);
+  margin-top: 8px;
+}
+
+.mode-label {
+  font-size: 9px;
+  color: var(--c-dim);
+  letter-spacing: 1px;
+}
+
+.mode-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mode-btn.on {
+  background: var(--bg-btn-primary);
+  border-color: var(--c-green);
+  color: var(--c-text-bright);
+  box-shadow: 0 0 10px rgba(var(--c-green-rgb), .25);
 }
 
 input[type="number"],

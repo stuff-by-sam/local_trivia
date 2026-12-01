@@ -14,6 +14,8 @@
   --c-magenta-rgb: 255, 106, 213;
   --c-red: #ff6a6a;
   --c-red-rgb: 255, 106, 106;
+  --c-purple: #b98cff;
+  --c-purple-rgb: 185, 140, 255;
   --c-glow-rgb: 125, 255, 158; /* soft phosphor bloom behind bright text */
 
   /* text ramp, brightest → dimmest */

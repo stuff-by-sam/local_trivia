@@ -453,6 +453,24 @@ body {
   letter-spacing: 1px;
 }
 
+/* Internet-is-forbidden banner (shown while the device has mobile data). */
+.net-block {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text-bright);
+  background: rgba(var(--c-red-rgb), .25);
+  border: 1px solid var(--c-red);
+  padding: 8px 12px;
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(var(--c-red-rgb), .6);
+}
+
+.net-block[hidden] {
+  display: none;
+}
+
 .q-warning {
   font-size: 13px;
   color: var(--c-red);

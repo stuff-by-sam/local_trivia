@@ -12,7 +12,7 @@ const V = {
   pin: '····',
   joinUrl: '',
   qrSvg: '',
-  bankName: 'LOCAL BROADCAST',
+  bankName: 'МАРАФОН ПО КВРМ',
   players: [],
   q: null,
   answered: { answered: 0, total: 0 },
@@ -306,7 +306,7 @@ function render() {
 const CHIP_LIMIT = 40;
 
 function playersLabel() {
-  return plural(V.players.length, 'PLAYER') + ' READY';
+  return plural(V.players.length, 'КОМАНД') + ' ГОТОВО';
 }
 
 function chipNames() {
@@ -314,7 +314,7 @@ function chipNames() {
 
   return names.length > CHIP_LIMIT
     ? names.slice(0, CHIP_LIMIT).concat([
-        `+${names.length - CHIP_LIMIT} MORE`
+        `+${names.length - CHIP_LIMIT} ЕЩЁ`
       ])
     : names;
 }
@@ -323,20 +323,20 @@ function renderLobby() {
   stage.innerHTML = `
     <div class="pad-lobby">
       <div class="hrow">
-        <span class="h-brand">TRIVIA//${esc(V.bankName)}</span>
+        <span class="h-brand">МАРАФОН ПО КВРМ//${esc(V.bankName)}</span>
       </div>
 
       <div class="lobby-mid">
         <div class="lobby-left">
-          <div class="lobby-logo">TRIVIA</div>
+          <div class="lobby-logo">МАРАФОН ПО КВРМ</div>
 
           <div class="lobby-join">
-            JOIN AT
+            ВХОД ПО
             <span class="lobby-url">${esc(V.joinUrl)}</span>
           </div>
 
           <div class="lobby-pinrow">
-            <span class="lobby-pinlabel">PIN</span>
+            <span class="lobby-pinlabel">КОД</span>
             <span class="lobby-pin">${esc(V.pin)}</span>
           </div>
         </div>
@@ -348,7 +348,7 @@ function renderLobby() {
               : ''
           }
 
-          <span class="qr-cap">SCAN TO JOIN</span>
+          <span class="qr-cap">СКАНИРУЙ ДЛЯ ВХОДА</span>
         </div>
       </div>
 
@@ -417,42 +417,42 @@ function updateLobbyPlayers(grew) {
 function questionTypeLabel(type) {
   switch (type) {
     case 'duplet':
-      return 'DUPLET';
+      return 'ДУПЛЕТ';
 
     case 'blitz':
-      return 'BLITZ';
+      return 'БЛИЦ';
 
     case 'normal':
     default:
-      return 'NORMAL';
+      return 'ОБЫЧНЫЙ';
   }
 }
 
 function phaseLabel(phase) {
   switch (phase) {
     case 'paused':
-      return 'PAUSED';
+      return 'ПАУЗА';
 
     case 'recording':
-      return 'RECORDING';
+      return 'ЗАПИСЬ';
 
     case 'active':
     default:
-      return 'LIVE';
+      return 'В ЭФИРЕ';
   }
 }
 
 function phaseHint(phase) {
   switch (phase) {
     case 'paused':
-      return 'WAIT FOR THE OPERATOR';
+      return 'ЖДИТЕ ВЕДУЩЕГО';
 
     case 'recording':
-      return 'FINAL ANSWER · CHANGES ARE STILL ACCEPTED';
+      return 'ФИНАЛЬНЫЙ ОТВЕТ · ИЗМЕНЕНИЯ ПРИНИМАЮТСЯ';
 
     case 'active':
     default:
-      return 'SUBMIT YOUR ANSWERS';
+      return 'ПРИСЫЛАЙТЕ ОТВЕТЫ';
   }
 }
 
@@ -463,15 +463,15 @@ function headerRow(mode) {
   const total = q.total || '—';
 
   const left = mode === 'reveal'
-    ? `Q.${number}/${total} · RESULTS`
-    : `Q.${number}/${total}`;
+    ? `В.${number}/${total} · РЕЗУЛЬТАТЫ`
+    : `В.${number}/${total}`;
 
   const right = mode === 'active'
     ? `<span class="h-live">${phaseLabel(V.phase)}</span>`
     : '';
 
   const roundInfo = q.roundNumber != null
-    ? `ROUND ${q.roundNumber}`
+    ? `ТУР ${q.roundNumber}`
     : questionTypeLabel(q.type);
 
   return `
@@ -537,14 +537,14 @@ function renderActive() {
       : '';
 
   const phaseText = isPaused
-    ? 'PAUSED'
+    ? 'ПАУЗА'
     : isRecording
-      ? 'RECORDING'
-      : 'LIVE';
+      ? 'ЗАПИСЬ'
+      : 'В ЭФИРЕ';
 
   const subQuestionText = subQuestionCount > 1
-    ? `PART ${subQuestion}/${subQuestionCount}`
-    : 'ONE ANSWER';
+    ? `ЧАСТЬ ${subQuestion}/${subQuestionCount}`
+    : 'ОДИН ОТВЕТ';
 
   stage.innerHTML = `
     <div class="pad">
@@ -563,7 +563,7 @@ function renderActive() {
           letter-spacing:.18em;
           opacity:.65;
         ">
-          FREE ANSWER
+          СВОБОДНЫЙ ОТВЕТ
         </div>
 
         <div style="
@@ -596,7 +596,7 @@ function renderActive() {
       <div class="t-row">
         <div class="t-nums">
           <span class="t-big" id="t-num">${currentTimeDisplay()}</span>
-          <span class="t-sec">SEC</span>
+          <span class="t-sec">СЕК</span>
         </div>
 
         <div class="t-ascii" id="t-ascii">
@@ -607,7 +607,7 @@ function renderActive() {
           <span id="t-answered">
             ${V.answered.answered}/${V.answered.total}
           </span>
-          ANSWERED
+          ОТВЕТИЛИ
           <span class="blink">█</span>
         </div>
       </div>
@@ -667,14 +667,14 @@ function renderReveal() {
           font-weight:800;
           letter-spacing:.12em;
         ">
-          ANSWERS LOCKED
+          ОТВЕТЫ ЗАФИКСИРОВАНЫ
         </div>
 
         <div style="
           font-size:2.5cqw;
           opacity:.8;
         ">
-          ${answered.answered} / ${answered.total} ANSWERS SUBMITTED
+          ${answered.answered} / ${answered.total} ОТВЕТОВ ПОЛУЧЕНО
         </div>
 
         <div style="
@@ -682,12 +682,12 @@ function renderReveal() {
           letter-spacing:.12em;
           opacity:.65;
         ">
-          OPERATOR IS GRADING
+          ОПЕРАТОР ПРОВЕРЯЕТ
         </div>
       </div>
 
       <div class="foot-hint">
-        OPERATOR ▸ NEXT QUESTION
+        ОПЕРАТОР ▸ СЛЕДУЮЩИЙ ВОПРОС
       </div>
     </div>
   `;
@@ -701,21 +701,21 @@ const PODIUM_STEPS = {
     col: '#ffb347',
     rgb: '255,179,71',
     height: 17,
-    label: '1ST'
+    label: '1-Е'
   },
 
   2: {
     col: '#56ff8a',
     rgb: '86,255,138',
     height: 12,
-    label: '2ND'
+    label: '2-Е'
   },
 
   3: {
     col: '#55e6ff',
     rgb: '85,230,255',
     height: 9,
-    label: '3RD'
+    label: '3-Е'
   }
 };
 
@@ -738,7 +738,7 @@ function podiumColumn(player) {
   return `
     <div class="pod-col">
       <div class="pod-name">${esc(player.nickname)}</div>
-      <div class="pod-score">${fmt(player.score)} PTS</div>
+      <div class="pod-score">${fmt(player.score)} ОЧК</div>
       <div class="pod-block" style="${block}">
         ${step.label}
       </div>
@@ -778,7 +778,7 @@ function renderPodium() {
 
   stage.innerHTML = `
     <div class="pad flush">
-      <div class="pod-title">★ FINAL RESULTS ★</div>
+      <div class="pod-title">★ ИТОГОВЫЕ РЕЗУЛЬТАТЫ ★</div>
       <div class="pod-row">${cols}</div>
       <div class="final-grid">${finals}</div>
     </div>

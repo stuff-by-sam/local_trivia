@@ -101,11 +101,11 @@ app.get('/admin', (req, res) => {
       .status(403)
       .type('text/plain')
       .send(
-        'ADMIN IS RESTRICTED TO THE MACHINE RUNNING THE SERVER.\n\n' +
-        'Open http://localhost:' +
+        'АДМИНКА ДОСТУПНА ТОЛЬКО НА КОМПЬЮТЕРЕ, ГДЕ ЗАПУЩЕН СЕРВЕР.\n\n' +
+        'Откройте http://localhost:' +
         PORT +
-        '/admin there, or set TRIVIA_ADMIN_TOKEN\n' +
-        'and append ?k=<token> to operate from this device.'
+        '/admin там, или задайте MARATHON_ADMIN_TOKEN\n' +
+        'и добавьте ?k=<token> для управления с этого устройства.'
       );
   }
 
@@ -118,7 +118,16 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 // ---- HTTP server and Socket.IO ----
 
 const server = http.createServer(app);
-const io = new Server(server);
+
+// Fast disconnect detection: the user wants to see a player go offline as
+// quickly as possible. Socket.IO's default heartbeat is 25s + 20s (~45s),
+// which is far too slow for a party game. Tighten it so a dropped wifi
+// connection surfaces in ~5-6 seconds. Players are NEVER kicked for this —
+// the flag is purely cosmetic (see offline-detection-no-kick memory).
+const io = new Server(server, {
+  pingInterval: 3000,
+  pingTimeout: 3000
+});
 
 // ---- game session, wired to Socket.IO through a small bus ----
 
@@ -400,6 +409,17 @@ io.on('connection', socket => {
     );
   });
 
+  // A player's device reports whether it has an internet connection.
+  // The operator sees this as a purple flag; the player screen blocks input.
+  on('player:network', data => {
+    data = obj(data);
+
+    session.setPlayerNetwork(
+      socket.id,
+      !!data.hasNetwork
+    );
+  });
+
   // ---- operator controls ----
 
   const asAdmin = fn => (...args) => {
@@ -488,6 +508,22 @@ io.on('connection', socket => {
     'host:next',
     asAdmin(() => {
       session.next();
+    })
+  );
+
+  // Operator picks the mode (normal / blitz / duplet) for the next question.
+  on(
+    'host:setMode',
+    asAdmin(data => {
+      data = obj(data);
+
+      const type = String(data.type || '');
+
+      if (!session.setPendingType(type)) {
+        return;
+      }
+
+      pushAdmins();
     })
   );
 
@@ -633,18 +669,18 @@ app.use((err, _req, res, _next) => {
 function printBanner() {
   console.log([
     '',
-    '  ████ TRIVIA — LOCAL BROADCAST ████',
+    '  ████ МАРАФОН ПО КВРМ — ЛОКАЛЬНЫЙ ЭФИР ████',
     '',
-    `  JOIN (phones)   ${JOIN_URL}`,
-    `  PRESENTER (TV)  http://localhost:${PORT}/present`,
-    `  ADMIN (you)     http://localhost:${PORT}/admin` +
+    `  ВХОД (телефоны)   ${JOIN_URL}`,
+    `  ПРЕЗЕНТЕР (ТВ)    http://localhost:${PORT}/present`,
+    `  АДМИН (вы)        http://localhost:${PORT}/admin` +
       (
         tokenEnabled()
-          ? '  [token also accepted]'
-          : '  [this machine only]'
+          ? '  [токен тоже работает]'
+          : '  [только с этого компьютера]'
       ),
     '',
-    `  PIN             ${session.pin}`
+    `  ПИН               ${session.pin}`
   ].join('\n'));
 
   QRCode.toString(
@@ -661,8 +697,8 @@ function printBanner() {
       }
 
       console.log(
-        '  Phones must be on the same wifi network. ' +
-        'Allow Node through the firewall if prompted.\n'
+        '  Телефоны должны быть в той же Wi-Fi сети. ' +
+        'Разрешите Node через файрвол при запросе.\n'
       );
     }
   );
@@ -671,12 +707,12 @@ function printBanner() {
 server.on('error', err => {
   if (err.code === 'EADDRINUSE') {
     console.error(
-      `\n  Port ${PORT} is already in use — TRIVIA may already be running.`
+      `\n  Порт ${PORT} уже занят — МАРАФОН ПО КВРМ, возможно, уже запущен.`
     );
 
     console.error(
-      `  Open http://localhost:${PORT}/present, or start on another port ` +
-      `with PORT=3001 npm start\n`
+      `  Откройте http://localhost:${PORT}/present, или запустите на другом порту ` +
+      `с PORT=3001 npm start\n`
     );
 
     process.exit(1);

@@ -43,6 +43,12 @@ class GameSession {
     this.idx = -1;
     this.current = null;
 
+    // Type (normal / blitz / duplet) for the NEXT question. The operator
+    // picks it from the 3-button panel before launching a question; it is
+    // copied into `current.type` by nextQuestion() and reset to 'normal'
+    // after a blitz or duplet.
+    this.pendingType = 'normal';
+
     this.qStart = 0;
     this.qLimit = 60;
 
@@ -114,10 +120,7 @@ class GameSession {
 
     const normalized = rounds.map(
       (round, roundIndex) => {
-        const questions =
-          Array.isArray(round.questions)
-            ? round.questions
-            : [];
+        const count = Number(round.count);
 
         return {
           number:
@@ -125,24 +128,30 @@ class GameSession {
               ? round.number
               : roundIndex + 1,
 
+          // A round now only carries a question count. The type of each
+          // question (normal/blitz/duplet) is chosen by the operator at
+          // launch time and stored on `order`/`current`, never here.
           questions:
-            questions.map(
-              (question, questionIndex) => ({
-                number:
-                  Number.isInteger(question.number)
-                    ? question.number
-                    : questionIndex + 1,
-
-                type:
-                  [
-                    'normal',
-                    'duplet',
-                    'blitz'
-                  ].includes(question.type)
-                    ? question.type
-                    : 'normal'
-              })
-            )
+            Number.isInteger(count) && count > 0
+              ? Array.from(
+                  { length: count },
+                  (_, questionIndex) => ({
+                    number: questionIndex + 1
+                  })
+                )
+              // Legacy format (tests still send { questions: [...] }): keep
+              // the questions but drop their per-question type — the runtime
+              // panel decides the mode now.
+              : Array.isArray(round.questions)
+                ? round.questions.map(
+                    (question, questionIndex) => ({
+                      number:
+                        Number.isInteger(question.number)
+                          ? question.number
+                          : questionIndex + 1
+                    })
+                  )
+                : []
         };
       }
     );
@@ -248,6 +257,12 @@ class GameSession {
 
       connected: true,
 
+      // Whether the player's device reports an active internet connection
+      // (mobile data / wifi to the outside world). Players must NOT use
+      // mobile internet while playing — this flag lets the admin panel paint
+      // them purple and the player screen block answer input.
+      hasNetwork: false,
+
       score: 0,
       cumTimeMs: 0,
 
@@ -307,6 +322,33 @@ class GameSession {
     this.bus.playersChanged({});
   }
 
+  // A player's device reports whether it currently has an internet
+  // connection (mobile data / outside wifi). Used to warn the operator and
+  // to block answer input on the player screen.
+  setPlayerNetwork(socketId, hasNetwork) {
+    const p =
+      [...this.players.values()]
+        .find(
+          x => x.socketId === socketId
+        );
+
+    if (!p) {
+      return false;
+    }
+
+    const next = !!hasNetwork;
+
+    if (p.hasNetwork === next) {
+      return false;
+    }
+
+    p.hasNetwork = next;
+
+    this.bus.playersChanged({});
+
+    return true;
+  }
+
   kick(token) {
     const p =
       this.players.get(token);
@@ -351,10 +393,7 @@ class GameSession {
                 round.number,
 
               questionNumber:
-                question.number,
-
-              type:
-                question.type
+                question.number
             })
           )
       );
@@ -393,8 +432,13 @@ class GameSession {
       return this.podium();
     }
 
-    this.current =
-      this.order[this.idx];
+    this.current = Object.assign(
+      {},
+      this.order[this.idx],
+      {
+        type: this.pendingType
+      }
+    );
 
     this.qLimit = 60;
 
@@ -443,6 +487,14 @@ class GameSession {
       questionResults
     );
 
+    // After a blitz or duplet the mode panel falls back to "normal".
+    if (
+      this.pendingType !== 'normal'
+    ) {
+      this.pendingType = 'normal';
+      this.bus.adminChanged();
+    }
+
     this.bus.questionStart(
       this.questionStartPayload()
     );
@@ -482,6 +534,28 @@ class GameSession {
     }
 
     return 1;
+  }
+
+  // Operator picks the mode (normal / blitz / duplet) for the NEXT question
+  // from the 3-button panel. Only allowed while not actively running a
+  // question; the change is pushed to admins so the panel stays in sync.
+  setPendingType(type) {
+    if (
+      this.state !== 'LOBBY' &&
+      this.state !== 'REVEAL'
+    ) {
+      return false;
+    }
+
+    if (
+      !['normal', 'blitz', 'duplet'].includes(type)
+    ) {
+      return false;
+    }
+
+    this.pendingType = type;
+
+    return true;
   }
 
   questionStartPayload(elapsedMs = 0) {
@@ -1402,6 +1476,9 @@ class GameSession {
       freeAnswerGame:
         this.freeAnswerGame,
 
+      pendingType:
+        this.pendingType,
+
       qNum:
         this.idx + 1,
 
@@ -1466,6 +1543,9 @@ class GameSession {
 
             connected:
               p.connected,
+
+            hasNetwork:
+              p.hasNetwork,
 
             answered:
               !!p.current,

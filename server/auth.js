@@ -14,10 +14,10 @@ const crypto = require('node:crypto');
    nothing to configure, nothing to type, and the double-click launcher keeps
    working exactly as before.
 
-   Set TRIVIA_ADMIN_TOKEN to also allow operating from another device (a tablet
+   Set MARATHON_ADMIN_TOKEN to also allow operating from another device (a tablet
    at the back of the room). Loopback still passes when a token is set. */
 
-const TOKEN = String(process.env.TRIVIA_ADMIN_TOKEN || '');
+const TOKEN = String(process.env.MARATHON_ADMIN_TOKEN || '');
 
 // Node reports IPv4 loopback over a dual-stack socket as '::ffff:127.0.0.1',
 // and the whole 127/8 block is loopback, not just 127.0.0.1.
@@ -52,10 +52,10 @@ function socketIsAdmin(socket) {
 function requireAdmin(req, res, next) {
   if (reqIsAdmin(req)) return next();
   res.status(403).json({
-    error: 'ADMIN IS RESTRICTED TO THIS MACHINE',
+    error: 'АДМИНКА ДОСТУПНА ТОЛЬКО С ЭТОГО КОМПЬЮТЕРА',
     detail: TOKEN
-      ? 'Send the operator token as the x-admin-token header or ?k=… .'
-      : 'Open the admin console on the computer running the server, or set TRIVIA_ADMIN_TOKEN to operate remotely.'
+      ? 'Передайте токен оператора заголовком x-admin-token или ?k=… .'
+      : 'Откройте админку на компьютере, где запущен сервер, или задайте MARATHON_ADMIN_TOKEN для удалённого управления.'
   });
 }
 

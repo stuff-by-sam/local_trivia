@@ -6,7 +6,7 @@ const Database = require('better-sqlite3');
 
 // Overridable so tests (and a second instance on another port) get their own
 // bank instead of writing over the one you spent the evening curating.
-const DB_PATH = process.env.TRIVIA_DB || path.join(__dirname, 'db.sqlite');
+const DB_PATH = process.env.MARATHON_DB || path.join(__dirname, 'db.sqlite');
 const SEED_PATH = path.join(__dirname, '..', 'seed_questions.json');
 
 const db = new Database(DB_PATH);
@@ -32,7 +32,7 @@ db.exec(`
 `);
 
 const ACCENT_DEFAULT = '#56ff8a';
-const BANK_NAME_DEFAULT = 'LOCAL BROADCAST';
+const BANK_NAME_DEFAULT = 'МАРАФОН ПО КВРМ';
 const BANK_NAME_MAX = 28; // longer than this wraps the presenter header
 
 const DEFAULT_SETTINGS = {

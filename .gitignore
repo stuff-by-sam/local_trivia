@@ -42,3 +42,9 @@ _nm.tar.gz
 _src.tar.gz
 _to_delete/
 _final.tar.gz
+# Added by code-review-graph
+.code-review-graph/
+
+.claude
+.mcp.json
+CLAUDE.md

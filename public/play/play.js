@@ -65,7 +65,7 @@ const store = {
   }
 };
 
-const REPORT_ADDRESS = 'report@local-trivia.com';
+const REPORT_ADDRESS = 'report@marathon-kvrm.local';
 
 let me = {
   nickname: '',
@@ -80,6 +80,10 @@ let freeAnswerLocked = false;
 let freeAnswerRecording = false;
 let freeAnswerPaused = false;
 let freeAnswerDraft = '';
+
+// Whether the device currently has an internet connection (mobile data /
+// outside wifi). While true, answer input is blocked and a warning shows.
+let hasNetwork = false;
 
 let draftSyncTimer = null;
 
@@ -113,6 +117,7 @@ function canEditFreeAnswer() {
     !!question &&
     !freeAnswerLocked &&
     !freeAnswerPaused &&
+    !hasNetwork &&
     (
       !freeAnswerRecording ||
       freeAnswerRecording
@@ -245,30 +250,30 @@ $('btn-join').addEventListener('click', () => {
 
 function report(kind) {
   const lines = [
-    'Local Trivia report (browser player)',
+    'Марафон по КВРМ — жалоба (игрок в браузере)',
     ''
   ];
 
   if (kind === 'question' && question) {
-    lines.push('Reported: a question');
-    lines.push('Round: ' + (question.roundNumber ?? '-'));
-    lines.push('Question: ' + (question.questionNumber ?? '-'));
+    lines.push('Жалоба: на вопрос');
+    lines.push('Тур: ' + (question.roundNumber ?? '-'));
+    lines.push('Вопрос: ' + (question.questionNumber ?? '-'));
   } else {
-    lines.push('Reported: a game and its host');
+    lines.push('Жалоба: на игру и ведущего');
   }
 
   lines.push(
-    'Game: ' + location.host,
-    'Player: ' + (me.nickname || '-'),
-    'Reason: ',
-    'Details: ',
+    'Игра: ' + location.host,
+    'Игрок: ' + (me.nickname || '-'),
+    'Причина: ',
+    'Подробности: ',
     '',
-    'Sent: ' + new Date().toISOString()
+    'Отправлено: ' + new Date().toISOString()
   );
 
   const subject = kind === 'question'
-    ? 'Local Trivia report: question'
-    : 'Local Trivia report: game host';
+    ? 'Марафон по КВРМ — жалоба на вопрос'
+    : 'Марафон по КВРМ — жалоба на игру';
 
   location.href =
     'mailto:' + REPORT_ADDRESS +
@@ -317,6 +322,30 @@ socket.on('disconnect', reason => {
   cancelDraftSync();
 });
 
+// ---- internet detection ----
+//
+// While the system is in use the player must NOT have internet access
+// (mobile data / outside wifi). The device reports navigator.onLine to the
+// server (which paints the operator's panel purple) and blocks answer input
+// locally until data is turned off.
+
+function reportNetwork() {
+  hasNetwork = !!navigator.onLine;
+
+  socket.emit('player:network', {
+    hasNetwork
+  });
+
+  if (question) {
+    updateFreeAnswerUI();
+  }
+}
+
+window.addEventListener('online', reportNetwork);
+window.addEventListener('offline', reportNetwork);
+
+reportNetwork();
+
 socket.on('resumed', snap => {
   applySnapshot(snap);
 });
@@ -336,7 +365,7 @@ socket.on('kicked', data => {
   resetFreeAnswerState();
 
   $('kicked-msg').textContent =
-    (data && data.message) || 'REMOVED BY OPERATOR';
+    (data && data.message) || 'УДАЛЕНО ВЕДУЩИМ';
 
   $('kicked-msg').hidden = false;
   show('s-join');
@@ -413,7 +442,7 @@ function applySnapshot(snap) {
 
 function renderLobby(count) {
   $('lb-name').textContent = me.nickname;
-  $('lb-count').textContent = plural(count, 'PLAYER') + ' READY';
+  $('lb-count').textContent = plural(count, 'КОМАНД') + ' ГОТОВО';
 
   show('s-lobby');
 }
@@ -421,7 +450,7 @@ function renderLobby(count) {
 socket.on('playerCount', d => {
   if (!$('s-lobby').hidden) {
     $('lb-count').textContent =
-      plural(d.count, 'PLAYER') + ' READY';
+      plural(d.count, 'КОМАНД') + ' ГОТОВО';
   }
 });
 
@@ -503,7 +532,8 @@ function submitFreeAnswer() {
   if (
     !question ||
     freeAnswerPaused ||
-    freeAnswerLocked
+    freeAnswerLocked ||
+    hasNetwork
   ) {
     return;
   }
@@ -530,11 +560,16 @@ function submitFreeAnswer() {
 function updateFreeAnswerUI() {
   const input = $('q-answer');
   const button = $('btn-submit-answer');
+  const netBlock = $('net-block');
 
   if (!input || !button) return;
 
   const phaseLabel = $('q-phase');
   const status = $('q-status');
+
+  if (netBlock) {
+    netBlock.hidden = !hasNetwork;
+  }
 
   if (freeAnswerPaused) {
     input.disabled = true;
@@ -550,11 +585,13 @@ function updateFreeAnswerUI() {
   if (freeAnswerRecording) {
     phaseLabel.hidden = false;
 
-    if (freeAnswerLocked) {
+    if (freeAnswerLocked || hasNetwork) {
       input.disabled = true;
       button.disabled = true;
 
-      status.textContent = 'ОТВЕТ ЗАФИКСИРОВАН';
+      status.textContent = hasNetwork
+        ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
+        : 'ОТВЕТ ЗАФИКСИРОВАН';
     } else {
       input.disabled = false;
       button.disabled = false;
@@ -568,11 +605,13 @@ function updateFreeAnswerUI() {
 
   phaseLabel.hidden = true;
 
-  if (freeAnswerLocked) {
+  if (freeAnswerLocked || hasNetwork) {
     input.disabled = true;
     button.disabled = true;
 
-    status.textContent = 'ОТВЕТ ЗАФИКСИРОВАН';
+    status.textContent = hasNetwork
+      ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
+      : 'ОТВЕТ ЗАФИКСИРОВАН';
     return;
   }
 
@@ -679,9 +718,9 @@ function renderResult(r) {
   title.textContent = 'ОТВЕТ ПРИНЯТ';
   title.className = 'r-title ok';
 
-  $('r-pts').textContent = `+${fmt(r.points)} PTS`;
-  $('r-total').textContent = `TOTAL ${fmt(r.totalScore)} PTS`;
-  $('r-rank').textContent = `RANK #${r.rank || '—'}`;
+  $('r-pts').textContent = `+${fmt(r.points)} ОЧК`;
+  $('r-total').textContent = `ВСЕГО ${fmt(r.totalScore)} ОЧК`;
+  $('r-rank').textContent = `МЕСТО #${r.rank || '—'}`;
 
   show('s-result');
 }
@@ -698,7 +737,7 @@ socket.on('personalRank', d => {
 function renderFinal(rank, score) {
   $('f-rank').textContent = '#' + (rank || '—');
   $('f-name').textContent = me.nickname;
-  $('f-score').textContent = `${fmt(score)} PTS`;
+  $('f-score').textContent = `${fmt(score)} ОЧК`;
 
   show('s-final');
 }

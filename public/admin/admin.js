@@ -62,12 +62,12 @@ socket.on('connect', () => {
 socket.on('adminDenied', d => {
   document.body.innerHTML =
     '<main style="padding:2rem;font-family:monospace;color:var(--c-text,#9effb8);line-height:1.6">' +
-    '<h1 style="font-size:1.2rem">ADMIN LOCKED</h1>' +
+    '<h1 style="font-size:1.2rem">АДМИНКА ЗАБЛОКИРОВАНА</h1>' +
     '<p>' +
-    esc(d && d.message ? d.message : 'NOT AUTHORIZED') +
+    esc(d && d.message ? d.message : 'НЕТ ДОСТУПА') +
     '</p>' +
-    '<p>Open the console on the computer running the server, or start it with ' +
-    'TRIVIA_ADMIN_TOKEN set and load <code>/admin?k=&lt;token&gt;</code>.</p>' +
+    '<p>Откройте админку на компьютере, где запущен сервер, или задайте ' +
+    'MARATHON_ADMIN_TOKEN set and load <code>/admin?k=&lt;token&gt;</code>.</p>' +
     '</main>';
 });
 
@@ -165,17 +165,17 @@ function opControls(s) {
 
       return {
         buttons: [{
-          label: '▸ START GAME',
+          label: '▸ НАЧАТЬ ИГРУ',
           event: 'host:start',
           primary: canStart,
           disabled: !canStart
         }],
 
         hint:
-          `${rounds.length} ROUNDS · FREE ANSWER` +
+          `${rounds.length} ТУРЫ · СВОБОДНЫЙ ОТВЕТ` +
           (s.connectedCount
-            ? ` · ${s.connectedCount} TEAM${s.connectedCount === 1 ? '' : 'S'}`
-            : ' · WAITING FOR TEAMS')
+            ? ` · ${s.connectedCount} КОМАНД${s.connectedCount === 1 ? '' : 'Ы'}`
+            : ' · ЖДЁМ КОМАНДЫ')
       };
     }
 
@@ -184,29 +184,29 @@ function opControls(s) {
 
       if (s.freeAnswerPhase === 'paused') {
         buttons.push({
-          label: '▶ RESUME',
+          label: '▶ ПРОДОЛЖИТЬ',
           event: 'host:freeAnswerResume',
           primary: true
         });
       } else if (s.freeAnswerPhase === 'active') {
         buttons.push({
-          label: 'Ⅱ PAUSE',
+          label: 'Ⅱ ПАУЗА',
           event: 'host:freeAnswerPause'
         });
       } else if (s.freeAnswerPhase === 'recording') {
         buttons.push({
-          label: '● RECORDING · WAIT',
+          label: '● ЗАПИСЬ · ЖДИТЕ',
           disabled: true
         });
       }
 
       buttons.push({
-        label: '≫ SKIP QUESTION',
+        label: '≫ ПРОПУСТИТЬ ВОПРОС',
         event: 'host:skip'
       });
 
       buttons.push({
-        label: '× END GAME',
+        label: '× ЗАКОНЧИТЬ ИГРУ',
         event: 'host:end'
       });
 
@@ -221,30 +221,30 @@ function opControls(s) {
         buttons: [
           {
             label: s.qNum < s.qTotal
-              ? '▸ NEXT QUESTION'
-              : '▸ FINAL PODIUM',
+              ? '▸ СЛЕДУЮЩИЙ ВОПРОС'
+              : '▸ ФИНАЛЬНЫЙ ПОДИУМ',
             event: 'host:next',
             primary: true
           },
           {
-            label: '× END GAME',
+            label: '× ЗАКОНЧИТЬ ИГРУ',
             event: 'host:end'
           }
         ],
         hint:
           s.qNum < s.qTotal
-            ? 'REVIEW ANSWERS · NEXT QUESTION'
-            : 'REVIEW ANSWERS · FINAL PODIUM'
+            ? 'ПРОВЕРИТЬ ОТВЕТЫ · СЛЕДУЮЩИЙ ВОПРОС'
+            : 'ПРОВЕРИТЬ ОТВЕТЫ · ФИНАЛЬНЫЙ ПОДИУМ'
       };
 
     case 'PODIUM':
       return {
         buttons: [{
-          label: '↺ NEW GAME (SAME ROOM)',
+          label: '↺ НОВАЯ ИГРА (ТА ЖЕ КОМНАТА)',
           event: 'host:newGame',
           primary: true
         }],
-        hint: 'SCORES RESET · GAME CONFIGURATION KEPT'
+        hint: 'ОЧКИ СБРОШЕНЫ · НАСТРОЙКИ ИГРЫ СОХРАНЕНЫ'
       };
 
     default:
@@ -259,13 +259,13 @@ function opControls(s) {
 function freeAnswerPhaseHint(s) {
   switch (s.freeAnswerPhase) {
     case 'active':
-      return 'ANSWERING · TIMER IS RUNNING';
+      return 'ОТВЕТЫ · ТАЙМЕР ИДЁТ';
 
     case 'paused':
-      return 'PAUSED BY OPERATOR';
+      return 'ПАУЗА ОТ ОПЕРАТОРА';
 
     case 'recording':
-      return 'RECORDING ANSWERS · FINAL 10S';
+      return 'ЗАПИСЬ ОТВЕТОВ · ПОСЛЕДНИЕ 10С';
 
     default:
       return '';
@@ -302,16 +302,67 @@ function renderOpButtons() {
   }
 
   $('op-hint').textContent = hint;
+
+  renderModePanel();
+}
+
+
+// The 3-button mode panel (ОБЫЧНЫЙ / БЛИЦ / ДУПЛЕТ) lets the operator pick
+// how the next question runs. It is only visible in LOBBY and REVEAL — i.e.
+// right next to the "start / next question" controls. Defaults to ОБЫЧНЫЙ
+// and resets to it after a blitz/duplet (server does the reset).
+function renderModePanel() {
+  const panel = $('mode-panel');
+
+  if (!panel) return;
+
+  const visible =
+    !!sync &&
+    (sync.state === 'LOBBY' || sync.state === 'REVEAL');
+
+  panel.hidden = !visible;
+
+  if (!visible) return;
+
+  const selected =
+    sync.pendingType || 'normal';
+
+  for (const button of panel.querySelectorAll('.mode-btn')) {
+    button.classList.toggle(
+      'on',
+      button.dataset.mode === selected
+    );
+  }
+}
+
+
+function setupModePanel() {
+  const panel = $('mode-panel');
+
+  if (!panel) return;
+
+  for (const button of panel.querySelectorAll('.mode-btn')) {
+    button.addEventListener('click', () => {
+      socket.emit('host:setMode', {
+        type: button.dataset.mode
+      });
+    });
+  }
 }
 
 
 /* -------------------------------------------------------------------------- */
-/* PLAYERS / TEAMS                                                            */
+/* PLAYERS / КОМАНДАS                                                            */
 /* -------------------------------------------------------------------------- */
 
 function playerDotClass(player) {
   if (!player.connected) {
     return 'offline';
+  }
+
+  // A connected player who still has internet access is flagged purple.
+  if (player.hasNetwork) {
+    return 'has-network';
   }
 
   if (player.answered) {
@@ -331,7 +382,7 @@ function renderPlayers() {
 
   if (!sync.players || !sync.players.length) {
     box.innerHTML =
-      '<div class="hint">NO TEAMS CONNECTED</div>';
+      '<div class="hint">НЕТ ПОДКЛЮЧЁННЫХ КОМАНД</div>';
 
     return;
   }
@@ -339,19 +390,24 @@ function renderPlayers() {
   for (const player of sync.players) {
     const row = document.createElement('div');
 
-    row.className = 'p-row' + (player.connected ? '' : ' offline');
+    row.className =
+      'p-row' +
+      (player.connected ? '' : ' offline') +
+      (player.connected && player.hasNetwork
+        ? ' has-network'
+        : '');
 
     row.innerHTML = `
       <span class="p-dot ${playerDotClass(player)}"></span>
       <span class="p-name">${esc(player.nickname)}</span>
-      <span class="p-type">${player.connected ? 'PHONE' : 'OFFLINE'}</span>
+      <span class="p-type">${player.connected ? 'ТЕЛЕФОН' : 'ОФФЛАЙН'}</span>
       <span class="p-score">${fmt(player.score)}</span>
     `;
 
     const kick = document.createElement('button');
 
     kick.className = 'p-kick';
-    kick.textContent = 'KICK';
+    kick.textContent = 'ВЫГНАТЬ';
 
     kick.addEventListener('click', () => {
       socket.emit('host:kick', {
@@ -378,10 +434,7 @@ function copyRoundsFromServer() {
 
   freeRounds = game.rounds.map(round => ({
     number: round.number,
-    questions: (round.questions || []).map(question => ({
-      number: question.number,
-      type: question.type
-    }))
+    count: (round.questions || []).length
   }));
 
   freeRoundsInitialized = true;
@@ -411,7 +464,7 @@ function renderFreeRounds() {
 
   if (!freeRounds.length) {
     box.innerHTML =
-      '<div class="hint">NO ROUNDS CONFIGURED</div>';
+      '<div class="hint">НЕТ НАСТРОЕННЫХ ТУРОВ</div>';
 
     return;
   }
@@ -423,55 +476,29 @@ function renderFreeRounds() {
 
     row.innerHTML = `
       <div class="free-round-head">
-        <span>ROUND ${round.number}</span>
-        <button class="btn xs danger-hover">REMOVE</button>
+        <span>ТУР ${round.number}</span>
+        <button class="btn xs danger-hover">УДАЛИТЬ</button>
       </div>
 
-      <div class="free-questions"></div>
-
-      <button class="btn xs">+ QUESTION</button>
+      <div class="free-count">
+        <span>ВОПРОСЫ</span>
+        <input type="number" min="1" max="99" value="${round.count}">
+      </div>
     `;
 
-    const questions =
-      row.querySelector('.free-questions');
+    const input =
+      row.querySelector('input');
 
-    round.questions.forEach((question, questionIndex) => {
-      const q = document.createElement('div');
+    input.addEventListener('change', () => {
+      const value = Math.max(
+        1,
+        Math.min(99, Number(input.value) || 1)
+      );
 
-      q.className = 'free-question';
+      input.value = value;
+      round.count = value;
 
-      q.innerHTML = `
-        <span>Q${question.number}</span>
-
-        <select>
-          <option value="normal">NORMAL</option>
-          <option value="duplet">DUPLET</option>
-          <option value="blitz">BLITZ</option>
-        </select>
-
-        <button class="btn xs danger-hover">×</button>
-      `;
-
-      const select = q.querySelector('select');
-
-      select.value = question.type;
-
-      select.addEventListener('change', () => {
-        question.type = select.value;
-        markFreeRoundsDirty();
-      });
-
-      q.querySelector('button')
-        .addEventListener('click', () => {
-          round.questions.splice(questionIndex, 1);
-
-          renumberRound(round);
-          markFreeRoundsDirty();
-
-          renderFreeRounds();
-        });
-
-      questions.appendChild(q);
+      markFreeRoundsDirty();
     });
 
     row.querySelector('.free-round-head button')
@@ -484,33 +511,19 @@ function renderFreeRounds() {
         renderFreeRounds();
       });
 
-    row.querySelector('.free-questions + button')
-      .addEventListener('click', () => {
-        round.questions.push({
-          number: round.questions.length + 1,
-          type: 'normal'
-        });
-
-        markFreeRoundsDirty();
-        renderFreeRounds();
-      });
-
     box.appendChild(row);
   });
 }
 
 
 function renumberRound(round) {
-  round.questions.forEach((question, index) => {
-    question.number = index + 1;
-  });
+  round.number = Number(round.number) || 1;
 }
 
 
 function renumberRounds() {
   freeRounds.forEach((round, index) => {
     round.number = index + 1;
-    renumberRound(round);
   });
 }
 
@@ -518,10 +531,7 @@ function renumberRounds() {
 $('free-add-round').addEventListener('click', () => {
   freeRounds.push({
     number: freeRounds.length + 1,
-    questions: [{
-      number: 1,
-      type: 'normal'
-    }]
+    count: 1
   });
 
   markFreeRoundsDirty();
@@ -531,13 +541,13 @@ $('free-add-round').addEventListener('click', () => {
 
 $('free-save').addEventListener('click', () => {
   if (!freeRounds.length) {
-    showFreeSaveMessage('ADD AT LEAST ONE ROUND', true);
+    showFreeSaveMessage('ДОБАВЬТЕ ХОТЯ БЫ ОДИН ТУР', true);
     return;
   }
 
-  if (freeRounds.some(round => !round.questions.length)) {
+  if (freeRounds.some(round => !(round.count > 0))) {
     showFreeSaveMessage(
-      'EVERY ROUND MUST CONTAIN AT LEAST ONE QUESTION',
+      'КАЖДЫЙ ТУР ДОЛЖЕН СОДЕРЖАТЬ ХОТЯ БЫ ОДИН ВОПРОС',
       true
     );
 
@@ -553,7 +563,7 @@ $('free-save').addEventListener('click', () => {
   freeRoundsDirty = false;
   freeRoundsInitialized = true;
 
-  showFreeSaveMessage('FREE-ANSWER GAME SAVED');
+  showFreeSaveMessage('ИГРА СОХРАНЕНА');
 });
 
 
@@ -566,7 +576,7 @@ $('free-clear').addEventListener('click', () => {
 
   renderFreeRounds();
 
-  showFreeSaveMessage('FREE-ANSWER GAME CLEARED');
+  showFreeSaveMessage('ИГРА ОЧИЩЕНА');
 });
 
 
@@ -627,7 +637,7 @@ function renderCurrentGame() {
     $('current-round').textContent = '—';
     $('current-question').textContent = '—';
     $('current-type').textContent = '—';
-    $('current-phase').textContent = 'WAITING FOR GAME';
+    $('current-phase').textContent = 'ЖДЁМ ИГРУ';
 
     return;
   }
@@ -638,8 +648,14 @@ function renderCurrentGame() {
   $('current-question').textContent =
     current.question.number;
 
+  // The type now comes from the live question, not the round config.
+  const liveType =
+    sync.currentQuestion?.type ||
+    sync.pendingType ||
+    'normal';
+
   $('current-type').textContent =
-    String(current.question.type || 'normal').toUpperCase();
+    String(liveType).toUpperCase();
 
   if (sync.state !== 'QUESTION_ACTIVE') {
     $('current-phase').textContent =
@@ -766,7 +782,7 @@ timerInterval = setInterval(updateAdminTimer, 100);
 
 
 /* -------------------------------------------------------------------------- */
-/* ROUND RESULTS                                                              */
+/* ТУР RESULTS                                                              */
 /* -------------------------------------------------------------------------- */
 
 /*
@@ -818,11 +834,21 @@ function flattenQuestions() {
 
   for (const round of rounds) {
     for (const question of round.questions || []) {
+      // Question types are no longer stored per-question. The only typed
+      // question is the live one, so show its type in the results table too.
+      const isLive =
+        Number(globalIndex) === Number(sync?.currentIndex);
+
+      const type =
+        isLive && sync?.currentQuestion?.type
+          ? sync.currentQuestion.type
+          : 'normal';
+
       result.push({
         index: globalIndex,
         roundNumber: round.number,
         questionNumber: question.number,
-        type: question.type
+        type
       });
 
       globalIndex++;
@@ -860,7 +886,7 @@ function populateResultsRoundSelect() {
     const option = document.createElement('option');
 
     option.value = '';
-    option.textContent = 'NO ROUNDS';
+    option.textContent = 'НЕТ ТУРОВ';
 
     select.appendChild(option);
     select.disabled = true;
@@ -874,7 +900,7 @@ function populateResultsRoundSelect() {
     const option = document.createElement('option');
 
     option.value = String(round.number);
-    option.textContent = `ROUND ${round.number}`;
+    option.textContent = `ТУР ${round.number}`;
 
     select.appendChild(option);
   });
@@ -949,7 +975,7 @@ function renderRoundResults() {
   if (!round) {
     head.innerHTML = '';
     body.innerHTML =
-      '<tr><td class="empty-cell">NO ROUND SELECTED</td></tr>';
+      '<tr><td class="empty-cell">ТУР НЕ ВЫБРАН</td></tr>';
 
     return;
   }
@@ -970,7 +996,7 @@ function renderRoundResults() {
   const headerRow = document.createElement('tr');
 
   const teamHeader = document.createElement('th');
-  teamHeader.textContent = 'TEAM';
+  teamHeader.textContent = 'КОМАНДА';
   headerRow.appendChild(teamHeader);
 
   questions.forEach(question => {
@@ -988,14 +1014,14 @@ function renderRoundResults() {
 
   if (!players.length) {
     body.innerHTML =
-      `<tr><td colspan="${questions.length + 1}" class="empty-cell">NO TEAMS</td></tr>`;
+      `<tr><td colspan="${questions.length + 1}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
 
     return;
   }
 
   if (!questions.length) {
     body.innerHTML =
-      '<tr><td class="empty-cell">NO QUESTIONS IN THIS ROUND</td></tr>';
+      '<tr><td class="empty-cell">НЕТ ВОПРОСОВ В ЭТОМ ТУРЕ</td></tr>';
 
     return;
   }
@@ -1051,8 +1077,8 @@ function renderRoundResults() {
       } else {
         td.textContent = String(answer);
         td.title = correct
-          ? 'CORRECT · CLICK TO REMOVE +1'
-          : 'CLICK TO AWARD +1';
+          ? 'ПРАВИЛЬНО · НАЖМИТЕ, ЧТОБЫ УБРАТЬ +1'
+          : 'НАЖМИТЕ, ЧТОБЫ НАЧИСЛИТЬ +1';
       }
 
       if (answerResult) {
@@ -1096,7 +1122,7 @@ function renderPresentation() {
   if (!settings) return;
 
   const bankName =
-    settings.bankName || 'LOCAL BROADCAST';
+    settings.bankName || 'МАРАФОН ПО КВРМ';
 
   const accent =
     (settings.accent || ACCENT_DEFAULT)
@@ -1198,7 +1224,7 @@ $('accent-reset').addEventListener('click', () => {
 $('set-bankname').addEventListener('input', event => {
   const value =
     event.target.value.trim() ||
-    'LOCAL BROADCAST';
+    'МАРАФОН ПО КВРМ';
 
   $('bank-name-preview').textContent =
     value.toUpperCase();
@@ -1210,6 +1236,9 @@ $('set-bankname').addEventListener('change', event => {
     bankName: event.target.value
   });
 });
+
+
+setupModePanel();
 
 
 async function putSettings(patch) {
