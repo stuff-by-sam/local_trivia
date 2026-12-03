@@ -85,6 +85,11 @@ let freeAnswerDraft = '';
 // outside wifi). While true, answer input is blocked and a warning shows.
 let hasNetwork = false;
 
+// Whether the admin has enabled "protection against data transfer".
+// When true (default), players with active internet cannot submit answers.
+// When false, players can submit regardless of network status.
+let networkProtection = true;
+
 let draftSyncTimer = null;
 
 const countdown = createCountdown(({ whole, fraction, low }) => {
@@ -117,7 +122,7 @@ function canEditFreeAnswer() {
     !!question &&
     !freeAnswerLocked &&
     !freeAnswerPaused &&
-    !hasNetwork &&
+    !(networkProtection && hasNetwork) &&
     (
       !freeAnswerRecording ||
       freeAnswerRecording
@@ -346,6 +351,13 @@ window.addEventListener('offline', reportNetwork);
 
 reportNetwork();
 
+// Periodically ping the server to keep lastPing updated for connection health display.
+setInterval(() => {
+  if (socket.connected) {
+    socket.emit('player:ping');
+  }
+}, 5000);
+
 socket.on('resumed', snap => {
   applySnapshot(snap);
 });
@@ -388,6 +400,10 @@ function applySnapshot(snap) {
 
   if (snap.accent) {
     applyAccent(snap.accent);
+  }
+
+  if (snap.networkProtection != null) {
+    networkProtection = !!snap.networkProtection;
   }
 
   switch (snap.state) {
@@ -533,7 +549,7 @@ function submitFreeAnswer() {
     !question ||
     freeAnswerPaused ||
     freeAnswerLocked ||
-    hasNetwork
+    (networkProtection && hasNetwork)
   ) {
     return;
   }
@@ -567,8 +583,10 @@ function updateFreeAnswerUI() {
   const phaseLabel = $('q-phase');
   const status = $('q-status');
 
+  const isNetworkBlocked = networkProtection && hasNetwork;
+
   if (netBlock) {
-    netBlock.hidden = !hasNetwork;
+    netBlock.hidden = !isNetworkBlocked;
   }
 
   if (freeAnswerPaused) {
@@ -585,11 +603,11 @@ function updateFreeAnswerUI() {
   if (freeAnswerRecording) {
     phaseLabel.hidden = false;
 
-    if (freeAnswerLocked || hasNetwork) {
+    if (freeAnswerLocked || isNetworkBlocked) {
       input.disabled = true;
       button.disabled = true;
 
-      status.textContent = hasNetwork
+      status.textContent = isNetworkBlocked
         ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
         : 'ОТВЕТ ЗАФИКСИРОВАН';
     } else {
@@ -605,11 +623,11 @@ function updateFreeAnswerUI() {
 
   phaseLabel.hidden = true;
 
-  if (freeAnswerLocked || hasNetwork) {
+  if (freeAnswerLocked || isNetworkBlocked) {
     input.disabled = true;
     button.disabled = true;
 
-    status.textContent = hasNetwork
+    status.textContent = isNetworkBlocked
       ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
       : 'ОТВЕТ ЗАФИКСИРОВАН';
     return;
@@ -757,5 +775,10 @@ socket.on('settingsChanged', d => {
 
   if (d.accent) {
     applyAccent(d.accent);
+  }
+
+  if (d.networkProtection != null) {
+    networkProtection = !!d.networkProtection;
+    updateFreeAnswerUI();
   }
 });

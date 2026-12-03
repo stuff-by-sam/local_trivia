@@ -291,8 +291,78 @@ body {
   color: var(--c-red-tint);
 }
 
+.p-ping {
+  color: var(--c-cyan);
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.p-row.offline .p-ping {
+  color: var(--c-red-soft);
+}
+
 
 /* form controls */
+
+/* Toggle switch */
+.toggle-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 24px;
+}
+
+.toggle-wrap input[type="checkbox"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-slider {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 24px;
+  background: var(--line);
+  border: 1px solid var(--c-dim);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--c-text-soft);
+  border-radius: 50%;
+  transition: transform 0.2s, background 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.toggle-wrap input[type="checkbox"]:checked + .toggle-slider {
+  background: var(--c-green);
+  border-color: var(--c-green);
+}
+
+.toggle-wrap input[type="checkbox"]:checked + .toggle-slider::before {
+  transform: translateX(24px);
+  background: var(--bg-deep);
+}
+
+.toggle-wrap input[type="checkbox"]:focus-visible + .toggle-slider {
+  outline: 2px solid var(--c-green);
+  outline-offset: 2px;
+}
 
 .grid3 {
   display: grid;

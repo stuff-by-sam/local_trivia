@@ -44,7 +44,8 @@ const DEFAULT_SETTINGS = {
   autoAdvance: false,
   sound: true,
   accent: ACCENT_DEFAULT,
-  bankName: BANK_NAME_DEFAULT
+  bankName: BANK_NAME_DEFAULT,
+  networkProtection: true
 };
 
 function rowToQuestion(row) {
@@ -210,6 +211,7 @@ function saveSettings(patch) {
     const v = String(patch.bankName == null ? '' : patch.bankName).trim().slice(0, BANK_NAME_MAX);
     s.bankName = v ? v.toUpperCase() : BANK_NAME_DEFAULT;
   }
+  if ('networkProtection' in patch) s.networkProtection = !!patch.networkProtection;
   settingsCache = s;
   db.prepare("INSERT INTO settings (key, value) VALUES ('game', @v) ON CONFLICT(key) DO UPDATE SET value=@v")
     .run({ v: JSON.stringify(s) });

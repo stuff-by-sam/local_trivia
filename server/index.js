@@ -420,6 +420,11 @@ io.on('connection', socket => {
     );
   });
 
+  // Client heartbeat ping to track connection health / last ping time.
+  on('player:ping', () => {
+    session.updatePlayerPing(socket.id);
+  });
+
   // ---- operator controls ----
 
   const asAdmin = fn => (...args) => {
@@ -590,7 +595,8 @@ app.put('/api/settings', (req, res) => {
   io.emit('settingsChanged', {
     sound: s.sound,
     accent: s.accent,
-    bankName: s.bankName
+    bankName: s.bankName,
+    networkProtection: s.networkProtection
   });
 
   pushAdmins();

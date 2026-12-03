@@ -263,6 +263,10 @@ class GameSession {
       // them purple and the player screen block answer input.
       hasNetwork: false,
 
+      // Timestamp of the last successful Socket.IO ping/pong heartbeat.
+      // Used to show connection health in the admin panel.
+      lastPing: Date.now(),
+
       score: 0,
       cumTimeMs: 0,
 
@@ -343,6 +347,27 @@ class GameSession {
     }
 
     p.hasNetwork = next;
+    p.lastPing = Date.now();
+
+    this.bus.playersChanged({});
+
+    return true;
+  }
+
+  // Update the last ping timestamp for a player (heartbeat).
+  // Called when the server receives a ping/pong or custom ping event.
+  updatePlayerPing(socketId) {
+    const p =
+      [...this.players.values()]
+        .find(
+          x => x.socketId === socketId
+        );
+
+    if (!p) {
+      return false;
+    }
+
+    p.lastPing = Date.now();
 
     this.bus.playersChanged({});
 
@@ -1546,6 +1571,9 @@ class GameSession {
 
             hasNetwork:
               p.hasNetwork,
+
+            lastPing:
+              p.lastPing,
 
             answered:
               !!p.current,

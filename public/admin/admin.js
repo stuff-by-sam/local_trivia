@@ -80,7 +80,7 @@ socket.on('admin:sync', s => {
   renderFreeAnswerSetup();
   renderCurrentGame();
   renderRoundResults();
-  renderPresentation();
+  renderSettings();
   updateAdminTimer();
 });
 
@@ -373,6 +373,15 @@ function playerDotClass(player) {
 }
 
 
+function formatPing(ts) {
+  if (!ts || !Number.isFinite(ts)) return '—';
+  const diff = Date.now() - ts;
+  if (diff < 1000) return '<1с';
+  if (diff < 60000) return Math.floor(diff / 1000) + 'с';
+  if (diff < 3600000) return Math.floor(diff / 60000) + 'м';
+  return Math.floor(diff / 3600000) + 'ч';
+}
+
 function renderPlayers() {
   const box = $('player-list');
 
@@ -402,6 +411,7 @@ function renderPlayers() {
       <span class="p-name">${esc(player.nickname)}</span>
       <span class="p-type">${player.connected ? 'ТЕЛЕФОН' : 'ОФФЛАЙН'}</span>
       <span class="p-score">${fmt(player.score)}</span>
+      <span class="p-ping">${formatPing(player.lastPing)}</span>
     `;
 
     const kick = document.createElement('button');
@@ -1158,6 +1168,11 @@ function renderPresentation() {
 
 function renderSettings() {
   renderPresentation();
+
+  const netToggle = $('network-protection-toggle');
+  if (netToggle && settings) {
+    netToggle.checked = !!settings.networkProtection;
+  }
 }
 
 
@@ -1240,6 +1255,14 @@ $('set-bankname').addEventListener('change', event => {
 
 setupModePanel();
 
+
+// Network protection toggle
+const netToggle = $('network-protection-toggle');
+if (netToggle) {
+  netToggle.addEventListener('change', () => {
+    putSettings({ networkProtection: netToggle.checked });
+  });
+}
 
 async function putSettings(patch) {
   const { ok, data } =
