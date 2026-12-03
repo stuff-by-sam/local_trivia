@@ -1169,9 +1169,20 @@ function renderPresentation() {
 function renderSettings() {
   renderPresentation();
 
-  const netToggle = $('network-protection-toggle');
-  if (netToggle && settings) {
-    netToggle.checked = !!settings.networkProtection;
+  const group = $('network-protection-group');
+  const hint = $('np-hint');
+  if (group && settings) {
+    const enabled = !!settings.networkProtection;
+    group.querySelectorAll('.np-btn').forEach(btn => {
+      const val = btn.dataset.value === 'true';
+      btn.classList.toggle('active', val === enabled);
+      btn.disabled = val === enabled;
+    });
+    if (hint) {
+      hint.textContent = enabled
+        ? 'ВКЛЮЧЕНО: игроки с интернетом не могут сдавать ответы'
+        : 'ВЫКЛЮЧЕНО: игроки могут пользоваться интернетом';
+    }
   }
 }
 
@@ -1256,11 +1267,14 @@ $('set-bankname').addEventListener('change', event => {
 setupModePanel();
 
 
-// Network protection toggle
-const netToggle = $('network-protection-toggle');
-if (netToggle) {
-  netToggle.addEventListener('change', () => {
-    putSettings({ networkProtection: netToggle.checked });
+// Network protection button group
+const npGroup = $('network-protection-group');
+if (npGroup) {
+  npGroup.addEventListener('click', e => {
+    const btn = e.target.closest('.np-btn');
+    if (!btn || btn.disabled) return;
+    const value = btn.dataset.value === 'true';
+    putSettings({ networkProtection: value });
   });
 }
 

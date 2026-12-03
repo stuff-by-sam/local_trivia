@@ -637,6 +637,78 @@ body {
 
 
 
+/* Button group (replaces toggle for network protection) */
+
+.btn-group {
+
+  display: inline-flex;
+
+  gap: 8px;
+
+  border: 1px solid var(--line);
+
+  border-radius: 4px;
+
+  overflow: hidden;
+
+}
+
+.np-btn {
+
+  flex: 1;
+
+  min-width: 120px;
+
+  background: var(--bg-btn);
+
+  border: none;
+
+  color: var(--c-text-soft);
+
+  transition: all 0.15s ease;
+
+}
+
+.np-btn:first-child {
+
+  border-right: 1px solid var(--line);
+
+}
+
+.np-btn:hover:not(:disabled) {
+
+  filter: brightness(1.15);
+
+}
+
+.np-btn.active,
+
+.np-btn:disabled {
+
+  background: var(--bg-btn-primary);
+
+  border-color: var(--c-green);
+
+  color: var(--c-text-bright);
+
+  box-shadow: 0 0 10px rgba(var(--c-green-rgb), .25);
+
+  cursor: default;
+
+}
+
+.np-btn.active:first-child {
+
+  box-shadow: inset -2px 0 4px rgba(var(--c-green-rgb), .2);
+
+}
+
+.np-btn.active:last-child {
+
+  box-shadow: inset 2px 0 4px rgba(var(--c-green-rgb), .2);
+
+}
+
 /* Toggle switch */
 
 .toggle-wrap {

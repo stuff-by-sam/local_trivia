@@ -46,11 +46,15 @@
 
         <div class="field" style="margin-top: 8px;">
           <label class="field-label">ЗАЩИТА ОТ ПЕРЕДАЧИ ДАННЫХ</label>
-          <div class="toggle-wrap">
-            <input type="checkbox" id="network-protection-toggle" checked>
-            <span class="toggle-slider"></span>
+          <div class="btn-group" id="network-protection-group" role="group" aria-label="Защита от передачи данных">
+            <button class="btn np-btn" data-value="false" title="Игроки могут пользоваться интернетом">
+              ИНТЕРНЕТ РАЗРЕШЕН
+            </button>
+            <button class="btn np-btn" data-value="true" title="Игроки с интернетом не могут сдавать ответы">
+              ИНТЕРНЕТ ЗАПРЕЩЁН
+            </button>
           </div>
-          <span class="hint" style="margin-top: 4px;">ВКЛЮЧЕНО: игроки с интернетом не могут сдавать ответы</span>
+          <span class="hint" id="np-hint" style="margin-top: 4px;"></span>
         </div>
 
         <div class="player-list" id="player-list"></div>
