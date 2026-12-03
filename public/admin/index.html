@@ -14,242 +14,214 @@
 
 <body>
 <div class="wrap">
-  <div class="cols">
+  <div class="admin-layout">
 
-    <!-- LEFT COLUMN -->
-    <div class="col">
+    <!-- УПРАВЛЕНИЕ СЕССИЕЙ -->
+    <section class="panel session-panel">
+      <div class="panel-head">┌ УПРАВЛЕНИЕ СЕССИЕЙ</div>
 
-      <!-- SESSION -->
-      <section class="panel">
-        <div class="panel-head">┌ УПРАВЛЕНИЕ СЕССИЕЙ</div>
+      <div class="panel-body">
+        <div class="badge-row">
+          <span id="state-badge" class="badge">● ЛОББИ</span>
 
-        <div class="panel-body">
-          <div class="badge-row">
-            <span id="state-badge" class="badge">● ЛОББИ</span>
+          <span class="kv">
+            ПИН <span id="pin" class="amber">····</span>
+          </span>
 
-            <span class="kv">
-              ПИН <span id="pin" class="amber">····</span>
-            </span>
-
-            <span class="kv" id="progress">ГОТОВО</span>
-          </div>
-
-          <div class="btn-row" id="op-btns"></div>
-
-          <div class="hint" id="op-hint"></div>
-
-          <div class="mode-panel" id="mode-panel" hidden>
-            <div class="mode-label">РЕЖИМ ВОПРОСОВ</div>
-            <div class="mode-btns">
-              <button class="btn xs mode-btn" data-mode="normal">ОБЫЧНЫЙ</button>
-              <button class="btn xs mode-btn" data-mode="blitz">БЛИЦ</button>
-              <button class="btn xs mode-btn" data-mode="duplet">ДУПЛЕТ</button>
-            </div>
-          </div>
-
-          <div class="field" style="margin-top: 8px;">
-            <label class="field-label">ЗАЩИТА ОТ ПЕРЕДАЧИ ДАННЫХ</label>
-            <div class="toggle-wrap">
-              <input type="checkbox" id="network-protection-toggle" checked>
-              <span class="toggle-slider"></span>
-            </div>
-            <span class="hint" style="margin-top: 4px;">ВКЛЮЧЕНО: игроки с интернетом не могут сдавать ответы</span>
-          </div>
-
-          <div class="player-list" id="player-list"></div>
+          <span class="kv" id="progress">ГОТОВО</span>
         </div>
-      </section>
 
+        <div class="btn-row" id="op-btns"></div>
 
-      <!-- ИГРА СО СВОБОДНЫМ ОТВЕТОМ -->
-      <section class="panel">
-        <div class="panel-head">┌ ИГРА СО СВОБОДНЫМ ОТВЕТОМ</div>
+        <div class="hint" id="op-hint"></div>
 
-        <div class="panel-body gap11">
-
-          <div class="field">
-            <span class="field-label">ТУРЫ</span>
-            <div id="free-rounds"></div>
+        <div class="mode-panel" id="mode-panel" hidden>
+          <div class="mode-label">РЕЖИМ ВОПРОСОВ</div>
+          <div class="mode-btns">
+            <button class="btn xs mode-btn" data-mode="normal">ОБЫЧНЫЙ</button>
+            <button class="btn xs mode-btn" data-mode="blitz">БЛИЦ</button>
+            <button class="btn xs mode-btn" data-mode="duplet">ДУПЛЕТ</button>
           </div>
-
-          <div class="btn-row">
-            <button class="btn sm" id="free-add-round">
-              + ДОБАВИТЬ ТУР
-            </button>
-
-            <button class="btn sm primary" id="free-save">
-              СОХРАНИТЬ ИГРУ
-            </button>
-
-            <button class="btn sm danger-hover" id="free-clear">
-              ОЧИСТИТЬ
-            </button>
-          </div>
-
-          <div class="hint lh">
-            ОБЫЧНЫЙ = 1 × 60 СЕК · ДУПЛЕТ = 2 × 30 СЕК · БЛИЦ = 3 × 20 СЕК
-          </div>
-
-          <div class="hint">
-            ПОСЛЕ ОСНОВНОГО ВРЕМЕНИ: ФАЗА ЗАПИСИ 10 СЕК
-          </div>
-
-          <div class="hint" id="free-save-msg" hidden></div>
-
         </div>
-      </section>
 
+        <div class="field" style="margin-top: 8px;">
+          <label class="field-label">ЗАЩИТА ОТ ПЕРЕДАЧИ ДАННЫХ</label>
+          <div class="toggle-wrap">
+            <input type="checkbox" id="network-protection-toggle" checked>
+            <span class="toggle-slider"></span>
+          </div>
+          <span class="hint" style="margin-top: 4px;">ВКЛЮЧЕНО: игроки с интернетом не могут сдавать ответы</span>
+        </div>
 
-      <!-- ПРЕЗЕНТЕР -->
-      <section class="panel">
-        <div class="panel-head">┌ ПРЕЗЕНТЕР</div>
+        <div class="player-list" id="player-list"></div>
+      </div>
+    </section>
 
-        <div class="panel-body gap11">
+    <!-- ТЕКУЩАЯ ИГРА -->
+    <section class="panel current-game-panel">
+      <div class="panel-head">┌ ТЕКУЩАЯ ИГРА</div>
 
-          <label class="field">
+      <div class="panel-body gap11">
+        <div class="badge-row">
+          <span class="kv">
+            ТУР <span id="current-round" class="amber">—</span>
+          </span>
+
+          <span class="kv">
+            ВОПРОС <span id="current-question" class="amber">—</span>
+          </span>
+
+          <span class="kv">
+            ТИП <span id="current-type">—</span>
+          </span>
+        </div>
+
+        <div class="hint" id="current-phase">
+          ЖДЁМ ИГРУ
+        </div>
+
+        <!-- ADMIN TIMER -->
+        <div class="admin-timer">
+          <div class="admin-timer-head">
             <span class="field-label">
-              НАЗВАНИЕ ИГРЫ — ПОКАЗЫВАЕТСЯ КАК МАРАФОН ПО КВРМ//<span id="bank-name-preview">МАРАФОН ПО КВРМ</span>
+              ТАЙМЕР ВОПРОСА
             </span>
 
+            <span id="admin-timer">
+              T-000
+            </span>
+          </div>
+
+          <div class="admin-timer-bar">
+            <div id="admin-timer-fill"></div>
+          </div>
+        </div>
+
+        <div class="btn-row" id="phase-controls"></div>
+      </div>
+    </section>
+
+    <!-- ИГРА СО СВОБОДНЫМ ОТВЕТОМ -->
+    <section class="panel free-game-panel">
+      <div class="panel-head">┌ ИГРА СО СВОБОДНЫМ ОТВЕТОМ</div>
+
+      <div class="panel-body gap11">
+        <div class="field">
+          <span class="field-label">ТУРЫ</span>
+          <div id="free-rounds"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn sm" id="free-add-round">
+            + ДОБАВИТЬ ТУР
+          </button>
+
+          <button class="btn sm primary" id="free-save">
+            СОХРАНИТЬ ИГРУ
+          </button>
+
+          <button class="btn sm danger-hover" id="free-clear">
+            ОЧИСТИТЬ
+          </button>
+        </div>
+
+        <div class="hint lh">
+          ОБЫЧНЫЙ = 1 × 60 СЕК · ДУПЛЕТ = 2 × 30 СЕК · БЛИЦ = 3 × 20 СЕК
+        </div>
+
+        <div class="hint">
+          ПОСЛЕ ОСНОВНОГО ВРЕМЕНИ: ФАЗА ЗАПИСИ 10 СЕК
+        </div>
+
+        <div class="hint" id="free-save-msg" hidden></div>
+      </div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТЫ ТУРА -->
+    <section class="panel results-panel">
+      <div class="panel-head">┌ РЕЗУЛЬТАТЫ ТУРА</div>
+
+      <div class="panel-body gap11">
+        <label class="field">
+          <span class="field-label">ВЫБРАТЬ ТУР</span>
+
+          <select id="results-round">
+            <option value="">НЕТ ТУРОВ</option>
+          </select>
+        </label>
+
+        <div class="round-results-wrap">
+          <table class="grading-table round-results-table">
+            <thead id="round-results-head">
+              <tr>
+                <th>КОМАНДА</th>
+                <th>РЕЗУЛЬТАТ</th>
+              </tr>
+            </thead>
+
+            <tbody id="round-results-body">
+              <tr>
+                <td colspan="2" class="empty-cell">
+                  ЖДЁМ ИГРУ
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint">
+          НАЖМИТЕ НА ОТВЕТ, ЧТОБЫ ПЕРЕКЛЮЧИТЬ +1 ОЧКО
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРЕЗЕНТЕР -->
+    <section class="panel presenter-panel">
+      <div class="panel-head">┌ ПРЕЗЕНТЕР</div>
+
+      <div class="panel-body gap11">
+        <label class="field">
+          <span class="field-label">
+            НАЗВАНИЕ ИГРЫ — ПОКАЗЫВАЕТСЯ КАК МАРАФОН ПО КВРМ//<span id="bank-name-preview">МАРАФОН ПО КВРМ</span>
+          </span>
+
+          <input
+            id="set-bankname"
+            maxlength="28"
+            placeholder="МАРАФОН ПО КВРМ">
+        </label>
+
+        <div class="field">
+          <span class="field-label">АКЦЕНТНЫЙ ЦВЕТ</span>
+
+          <div class="accent-row">
             <input
-              id="set-bankname"
-              maxlength="28"
-              placeholder="МАРАФОН ПО КВРМ">
-          </label>
+              type="color"
+              id="set-accent"
+              value="#56ff8a"
+              title="выбрать акцентный цвет">
 
-
-          <div class="field">
-            <span class="field-label">АКЦЕНТНЫЙ ЦВЕТ</span>
-
-            <div class="accent-row">
-              <input
-                type="color"
-                id="set-accent"
-                value="#56ff8a"
-                title="выбрать акцентный цвет">
-
-              <span class="accent-hex" id="accent-hex">
-                #56ff8a
-              </span>
-
-              <button class="btn xs" id="accent-reset">
-                СБРОСИТЬ НА ЗЕЛЁНЫЙ
-              </button>
-            </div>
-
-            <div
-              class="accent-swatches"
-              id="accent-swatches">
-            </div>
-
-            <div class="hint">
-              ПЕРЕКРАШИВАЕТ ВСЕ ЭКРАНЫ ВРЕМЕННО
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-    </div>
-
-
-    <!-- RIGHT COLUMN -->
-    <div class="col">
-
-      <!-- ТЕКУЩАЯ ИГРА -->
-      <section class="panel">
-        <div class="panel-head">┌ ТЕКУЩАЯ ИГРА</div>
-
-        <div class="panel-body gap11">
-
-          <div class="badge-row">
-            <span class="kv">
-              ТУР <span id="current-round" class="amber">—</span>
+            <span class="accent-hex" id="accent-hex">
+              #56ff8a
             </span>
 
-            <span class="kv">
-              ВОПРОС <span id="current-question" class="amber">—</span>
-            </span>
-
-            <span class="kv">
-              ТИП <span id="current-type">—</span>
-            </span>
+            <button class="btn xs" id="accent-reset">
+              СБРОСИТЬ НА ЗЕЛЁНЫЙ
+            </button>
           </div>
 
-          <div class="hint" id="current-phase">
-            ЖДЁМ ИГРУ
-          </div>
-
-          <!-- ADMIN TIMER -->
-          <div class="admin-timer">
-
-            <div class="admin-timer-head">
-              <span class="field-label">
-                ТАЙМЕР ВОПРОСА
-              </span>
-
-              <span id="admin-timer">
-                T-000
-              </span>
-            </div>
-
-            <div class="admin-timer-bar">
-              <div id="admin-timer-fill"></div>
-            </div>
-
-          </div>
-
-          <div class="btn-row" id="phase-controls"></div>
-
-        </div>
-      </section>
-
-
-      <!-- РЕЗУЛЬТАТЫ ТУРА -->
-      <section class="panel">
-        <div class="panel-head">┌ РЕЗУЛЬТАТЫ ТУРА</div>
-
-        <div class="panel-body gap11">
-
-          <label class="field">
-            <span class="field-label">ВЫБРАТЬ ТУР</span>
-
-            <select id="results-round">
-              <option value="">НЕТ ТУРОВ</option>
-            </select>
-          </label>
-
-          <div class="round-results-wrap">
-            <table class="grading-table round-results-table">
-              <thead id="round-results-head">
-                <tr>
-                  <th>КОМАНДА</th>
-                  <th>РЕЗУЛЬТАТ</th>
-                </tr>
-              </thead>
-
-              <tbody id="round-results-body">
-                <tr>
-                  <td colspan="2" class="empty-cell">
-                    ЖДЁМ ИГРУ
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="accent-swatches" id="accent-swatches">
           </div>
 
           <div class="hint">
-            НАЖМИТЕ НА ОТВЕТ, ЧТОБЫ ПЕРЕКЛЮЧИТЬ +1 ОЧКО
+            ПЕРЕКРАШИВАЕТ ВСЕ ЭКРАНЫ ВРЕМЕННО
           </div>
-
         </div>
-      </section>
-
-    </div>
+      </div>
+    </section>
 
   </div>
 </div>
-
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/shared/common.js"></script>
