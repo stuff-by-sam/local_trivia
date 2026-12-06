@@ -540,6 +540,13 @@ io.on('connection', socket => {
   );
 
   on(
+    'host:restartQuestion',
+    asAdmin(() => {
+      session.restartCurrentQuestion();
+    })
+  );
+
+  on(
     'host:endRound',
     asAdmin(() => {
       session.endRound();

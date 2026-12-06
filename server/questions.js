@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS = {
   sound: true,
   accent: ACCENT_DEFAULT,
   bankName: BANK_NAME_DEFAULT,
-  networkProtection: true
+  networkProtection: false
 };
 
 function rowToQuestion(row) {

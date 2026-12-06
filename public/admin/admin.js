@@ -84,6 +84,14 @@ socket.on('admin:sync', s => {
   updateAdminTimer();
 });
 
+// Handle question restart event (server broadcasts 'questionEnd' with restarted flag)
+socket.on('questionEnd', data => {
+  if (data && data.restarted) {
+    // Force a fresh sync to update UI
+    socket.emit('admin:hello');
+  }
+});
+
 
 socket.on('connect_error', err => {
   console.error('[admin] socket connection failed:', err);
@@ -203,6 +211,11 @@ function opControls(s) {
       buttons.push({
         label: '≫ ПРОПУСТИТЬ ВОПРОС',
         event: 'host:skip'
+      });
+
+      buttons.push({
+        label: '↻ ЗАНОВО',
+        event: 'host:restartQuestion'
       });
 
       buttons.push({

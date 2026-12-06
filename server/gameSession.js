@@ -78,6 +78,11 @@ class GameSession {
     // }
     this.freeAnswerResults = new Map();
 
+    // When true, we entered REVEAL via skip() or restartCurrentQuestion(),
+    // and next() should start the CURRENT question (not advance to next).
+    // Reset to false when entering REVEAL via normal flow (endRound).
+    this.revealFromSkipOrRestart = false;
+
     this.clearAuto();
   }
 
@@ -1060,6 +1065,9 @@ class GameSession {
     this.freeAnswerPauseReason = null;
     this.freeAnswerRemainingMs = null;
 
+    // Normal flow (endRound → REVEAL): next() should advance to next question
+    this.revealFromSkipOrRestart = false;
+
     // Reuse the records created at question start. This is important:
     // an administrator may already have graded an answer during the question.
     const results =
@@ -1268,7 +1276,96 @@ class GameSession {
       return;
     }
 
-    this.nextQuestion();
+    if (this.revealFromSkipOrRestart) {
+      // After skip() or restartCurrentQuestion(), we're already at the right question.
+      // Start it without advancing idx.
+      this.startCurrentQuestion();
+      this.revealFromSkipOrRestart = false;
+    } else {
+      // Normal flow: advance to next question.
+      this.nextQuestion();
+    }
+  }
+
+  // Start the question at the current idx (without advancing idx).
+  // Used by next() when we're already positioned at the right question in REVEAL state.
+  startCurrentQuestion() {
+    this.clearAuto();
+
+    // Check if we have a valid question at current idx
+    if (
+      this.idx < 0 ||
+      this.idx >= this.order.length
+    ) {
+      return;
+    }
+
+    this.current = Object.assign(
+      {},
+      this.order[this.idx],
+      {
+        type: this.pendingType
+      }
+    );
+
+    this.qLimit = 60;
+
+    this.freeAnswerPhase =
+      'active';
+
+    this.freeAnswerPhaseStart =
+      Date.now();
+
+    this.freeAnswerPhaseLimit =
+      this.getActivePhaseLimit();
+
+    this.freeAnswerSubQuestion = 1;
+
+    this.freeAnswerPauseReason = null;
+    this.freeAnswerRemainingMs = null;
+
+    this.qStart =
+      this.freeAnswerPhaseStart;
+
+    this.state =
+      'QUESTION_ACTIVE';
+
+    for (
+      const p of this.players.values()
+    ) {
+      p.current = null;
+      p.lastResult = null;
+
+      delete p.freeAnswerDraft;
+    }
+
+    // Create an answer/grading row for every team eligible for this question.
+    // Drafts can then appear in the admin table while the question is active.
+    const questionResults = new Map();
+
+    for (const p of this.scoringPool()) {
+      questionResults.set(p.token, {
+        answer: '',
+        correct: false
+      });
+    }
+
+    this.freeAnswerResults.set(
+      this.idx,
+      questionResults
+    );
+
+    // After a blitz or duplet the mode panel falls back to "normal".
+    if (
+      this.pendingType !== 'normal'
+    ) {
+      this.pendingType = 'normal';
+      this.bus.adminChanged();
+    }
+
+    this.bus.questionStart(
+      this.questionStartPayload()
+    );
   }
 
   skip() {
@@ -1279,7 +1376,133 @@ class GameSession {
       return;
     }
 
-    this.nextQuestion();
+    // Skip goes to initial state of NEXT question (REVEAL for next idx)
+    // Admin can then choose type and press "next" to start it
+    this.clearAuto();
+
+    this.idx++;
+
+    if (
+      this.idx >=
+      this.order.length
+    ) {
+      return this.podium();
+    }
+
+    // Prepare the next question but don't start it yet - stay in REVEAL
+    this.current = Object.assign(
+      {},
+      this.order[this.idx],
+      {
+        type: this.pendingType
+      }
+    );
+
+    // After a blitz or duplet the mode panel falls back to "normal"
+    if (
+      this.pendingType !== 'normal'
+    ) {
+      this.pendingType = 'normal';
+      this.bus.adminChanged();
+    }
+
+    // Clear player drafts and results for the new question
+    for (
+      const p of this.players.values()
+    ) {
+      p.current = null;
+      p.lastResult = null;
+      delete p.freeAnswerDraft;
+    }
+
+    // Create answer/grading row for the new question
+    const questionResults = new Map();
+    for (const p of this.scoringPool()) {
+      questionResults.set(p.token, {
+        answer: '',
+        correct: false
+      });
+    }
+    this.freeAnswerResults.set(this.idx, questionResults);
+
+    this.state = 'REVEAL';
+    this.freeAnswerPhase = null;
+    this.freeAnswerPauseReason = null;
+    this.freeAnswerRemainingMs = null;
+
+    // Mark that we entered REVEAL via skip - next() should start current question
+    this.revealFromSkipOrRestart = true;
+
+    this.bus.questionEnd({
+      freeAnswer: true,
+      questionIndex: this.idx - 1 // The question that was skipped
+    });
+
+    this.bus.adminChanged?.();
+  }
+
+  // Restart current question to initial state (same question number)
+  // Admin can then choose type and press "start" to begin it again
+  restartCurrentQuestion() {
+    if (
+      this.state !== 'QUESTION_ACTIVE'
+    ) {
+      return;
+    }
+
+    this.clearAuto();
+
+    // Reset current question state but keep same idx
+    this.current = Object.assign(
+      {},
+      this.order[this.idx],
+      {
+        type: this.pendingType
+      }
+    );
+
+    // After a blitz or duplet the mode panel falls back to "normal"
+    if (
+      this.pendingType !== 'normal'
+    ) {
+      this.pendingType = 'normal';
+      this.bus.adminChanged();
+    }
+
+    // Clear player drafts and results for the current question
+    for (
+      const p of this.players.values()
+    ) {
+      p.current = null;
+      p.lastResult = null;
+      delete p.freeAnswerDraft;
+    }
+
+    // Create fresh answer/grading row for the current question
+    const questionResults = new Map();
+    for (const p of this.scoringPool()) {
+      questionResults.set(p.token, {
+        answer: '',
+        correct: false
+      });
+    }
+    this.freeAnswerResults.set(this.idx, questionResults);
+
+    this.state = 'REVEAL';
+    this.freeAnswerPhase = null;
+    this.freeAnswerPauseReason = null;
+    this.freeAnswerRemainingMs = null;
+
+    // Mark that we entered REVEAL via restart - next() should start current question
+    this.revealFromSkipOrRestart = true;
+
+    this.bus.questionEnd({
+      freeAnswer: true,
+      questionIndex: this.idx,
+      restarted: true
+    });
+
+    this.bus.adminChanged?.();
   }
 
   endRound() {
@@ -1633,7 +1856,10 @@ class GameSession {
         this.settings().sound,
 
       accent:
-        this.settings().accent
+        this.settings().accent,
+
+      networkProtection:
+        this.settings().networkProtection
     };
 
     const { ranks } =

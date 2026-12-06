@@ -90,6 +90,11 @@ let hasNetwork = false;
 // When false, players can submit regardless of network status.
 let networkProtection = true;
 
+// When networkProtection is on and hasNetwork becomes true during a question,
+// we permanently clear the draft and block input for the remainder of this question.
+// This flag is reset when a new question starts (questionStart) or question restarts.
+let networkBlockedPermanent = false;
+
 let draftSyncTimer = null;
 
 const countdown = createCountdown(({ whole, fraction, low }) => {
@@ -167,6 +172,7 @@ function resetFreeAnswerState() {
   freeAnswerRecording = false;
   freeAnswerPaused = false;
   freeAnswerDraft = '';
+  networkBlockedPermanent = false;
 }
 
 function phaseFromSnapshot(snap) {
@@ -585,6 +591,18 @@ function updateFreeAnswerUI() {
 
   const isNetworkBlocked = networkProtection && hasNetwork;
 
+  // If network protection is enabled and network is detected, permanently
+  // block input for this question and clear the draft.
+  if (isNetworkBlocked && !networkBlockedPermanent) {
+    networkBlockedPermanent = true;
+    freeAnswerDraft = '';
+    input.value = '';
+    // Also cancel any pending draft sync
+    cancelDraftSync();
+    // Notify server to clear draft on server side
+    socket.emit('updateFreeAnswerDraft', { answer: '' });
+  }
+
   if (netBlock) {
     netBlock.hidden = !isNetworkBlocked;
   }
@@ -603,11 +621,11 @@ function updateFreeAnswerUI() {
   if (freeAnswerRecording) {
     phaseLabel.hidden = false;
 
-    if (freeAnswerLocked || isNetworkBlocked) {
+    if (freeAnswerLocked || isNetworkBlocked || networkBlockedPermanent) {
       input.disabled = true;
       button.disabled = true;
 
-      status.textContent = isNetworkBlocked
+      status.textContent = (isNetworkBlocked || networkBlockedPermanent)
         ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
         : 'ОТВЕТ ЗАФИКСИРОВАН';
     } else {
@@ -623,11 +641,11 @@ function updateFreeAnswerUI() {
 
   phaseLabel.hidden = true;
 
-  if (freeAnswerLocked || isNetworkBlocked) {
+  if (freeAnswerLocked || isNetworkBlocked || networkBlockedPermanent) {
     input.disabled = true;
     button.disabled = true;
 
-    status.textContent = isNetworkBlocked
+    status.textContent = (isNetworkBlocked || networkBlockedPermanent)
       ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
       : 'ОТВЕТ ЗАФИКСИРОВАН';
     return;
@@ -712,13 +730,19 @@ socket.on('answerAck', payload => {
   }
 });
 
-socket.on('questionEnd', () => {
+socket.on('questionEnd', data => {
   cancelDraftSync();
   countdown.stop();
 
   $('q-answer').disabled = true;
   $('btn-submit-answer').disabled = true;
   $('q-warning').hidden = true;
+
+  // If the question was restarted, reset state for the new attempt
+  if (data && data.restarted) {
+    resetFreeAnswerState();
+    // The server will send a new questionStart after this
+  }
 });
 
 // ---- reveal / podium ----
