@@ -133,8 +133,6 @@ function renderSession() {
   badge.style.borderColor = col;
   badge.style.color = col;
 
-  $('pin').textContent = sync.pin || '····';
-
   if (sync.state === 'LOBBY') {
     $('progress').textContent = 'READY';
   } else {

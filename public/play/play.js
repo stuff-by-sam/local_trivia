@@ -31,16 +31,6 @@ const store = {
       : localStorage.removeItem('trivia_token');
   },
 
-  get agreed() {
-    return localStorage.getItem('trivia_terms') === '1';
-  },
-
-  set agreed(v) {
-    v
-      ? localStorage.setItem('trivia_terms', '1')
-      : localStorage.removeItem('trivia_terms');
-  },
-
   get device() {
     let id = localStorage.getItem('trivia_device');
 
@@ -56,8 +46,6 @@ const store = {
     return id;
   }
 };
-
-const REPORT_ADDRESS = 'report@marathon-kvrm.local';
 
 let me = {
   nickname: '',
@@ -215,17 +203,8 @@ if (linkedPin && /^\d{4}$/.test(linkedPin)) {
 
 // ---- join ----
 
-$('in-agree').checked = store.agreed;
-$('btn-join').disabled = !store.agreed;
-
-$('in-agree').addEventListener('change', e => {
-  store.agreed = e.target.checked;
-  $('btn-join').disabled = !e.target.checked;
-});
 
 $('btn-join').addEventListener('click', () => {
-  if (!store.agreed) return;
-
   $('join-err').hidden = true;
 
   socket.emit('join', {
@@ -239,48 +218,6 @@ $('in-pin').addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     $('btn-join').click();
   }
-});
-
-// ---- report ----
-
-function report(kind) {
-  const lines = [
-    'Марафон по КВРМ — жалоба (игрок в браузере)',
-    ''
-  ];
-
-  if (kind === 'question' && question) {
-    lines.push('Жалоба: на вопрос');
-    lines.push('Тур: ' + (question.roundNumber ?? '-'));
-    lines.push('Вопрос: ' + (question.questionNumber ?? '-'));
-  } else {
-    lines.push('Жалоба: на игру и ведущего');
-  }
-
-  lines.push(
-    'Игра: ' + location.host,
-    'Игрок: ' + (me.nickname || '-'),
-    'Причина: ',
-    'Подробности: ',
-    '',
-    'Отправлено: ' + new Date().toISOString()
-  );
-
-  const subject = kind === 'question'
-    ? 'Марафон по КВРМ — жалоба на вопрос'
-    : 'Марафон по КВРМ — жалоба на игру';
-
-  location.href =
-    'mailto:' + REPORT_ADDRESS +
-    '?subject=' + encodeURIComponent(subject) +
-    '&body=' + encodeURIComponent(lines.join('\n'));
-}
-
-document.querySelectorAll('[data-report]').forEach(link => {
-  link.addEventListener('click', e => {
-    e.preventDefault();
-    report(link.dataset.report);
-  });
 });
 
 // ---- socket connection ----
