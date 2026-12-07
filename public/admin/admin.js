@@ -442,8 +442,8 @@ function renderPlayers() {
       <span class="p-ping">${pingDisplay}</span>
     `;
 
-    // Only show kick button for connected, non-placeholder players
-    if (player.connected && !isPH && player.token) {
+    // Show kick button for all non-placeholder players (connected or offline)
+    if (!isPH && player.token) {
       const kick = document.createElement('button');
 
       kick.className = 'p-kick';
