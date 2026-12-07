@@ -634,6 +634,21 @@ body {
 
 
 /* form controls */
+.p-row.placeholder {
+  opacity: 0.6;
+}
+
+.p-row.placeholder .p-name {
+  color: var(--c-dim);
+}
+
+.p-row.placeholder .p-score {
+  color: var(--c-dim);
+}
+
+.p-row.placeholder .p-ping {
+  color: var(--c-dim);
+}
 
 
 
@@ -1953,6 +1968,19 @@ input[type="color"] {
 
   color: var(--c-red-soft);
 
+}
+
+.round-results-table tr.placeholder {
+  opacity: 0.6;
+}
+
+.round-results-table tr.placeholder .team-cell {
+  color: var(--c-dim);
+}
+
+.round-results-table tr.placeholder .round-answer-cell {
+  color: var(--c-dim);
+  cursor: default;
 }
 
 

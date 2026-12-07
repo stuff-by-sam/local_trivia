@@ -31,14 +31,6 @@ const store = {
       : localStorage.removeItem('trivia_token');
   },
 
-  get nickDraft() {
-    return localStorage.getItem('trivia_nick') || '';
-  },
-
-  set nickDraft(v) {
-    localStorage.setItem('trivia_nick', v);
-  },
-
   get agreed() {
     return localStorage.getItem('trivia_terms') === '1';
   },
@@ -213,16 +205,10 @@ function startQuestionCountdown(payload = {}) {
 
 // ---- stored nickname ----
 
-$('in-nick').value = store.nickDraft;
-
-$('in-nick').addEventListener('input', e => {
-  store.nickDraft = e.target.value;
-});
-
 // A phone-hosted game's QR code links here with its PIN (?pin=4821).
 const linkedPin = new URLSearchParams(location.search).get('pin');
 
-if (linkedPin && /^\d{4,6}$/.test(linkedPin)) {
+if (linkedPin && /^\d{4}$/.test(linkedPin)) {
   $('in-pin').value = linkedPin;
   $('join-foot').hidden = true;
 }
@@ -244,17 +230,15 @@ $('btn-join').addEventListener('click', () => {
 
   socket.emit('join', {
     pin: $('in-pin').value.trim(),
-    nickname: $('in-nick').value.trim(),
+    nickname: '', // Team name is assigned server-side from PIN
     device: store.device
   });
 });
 
-[$('in-pin'), $('in-nick')].forEach(el => {
-  el.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      $('btn-join').click();
-    }
-  });
+$('in-pin').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    $('btn-join').click();
+  }
 });
 
 // ---- report ----

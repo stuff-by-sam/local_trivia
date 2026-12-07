@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const crypto = require('node:crypto');
 const { rankPlayers } = require('./scoring');
 
@@ -20,7 +22,17 @@ class GameSession {
     this.repo = repo;
     this.bus = bus;
 
-    this.pin = String(
+    // Load teams from config file
+    this.teams = this.loadTeams();
+
+    // Build PIN to team name lookup
+    this.pinToTeam = new Map();
+    for (const team of this.teams) {
+      this.pinToTeam.set(String(team.pin), team.name);
+    }
+
+    // Keep a PIN for display purposes (first team's PIN)
+    this.pin = this.teams.length > 0 ? String(this.teams[0].pin) : String(
       1000 + Math.floor(Math.random() * 9000)
     );
 
@@ -34,6 +46,24 @@ class GameSession {
     );
 
     this.tickTimer.unref?.();
+  }
+
+  loadTeams() {
+    const configPath = path.join(__dirname, '..', 'teams.json');
+
+    if (!fs.existsSync(configPath)) {
+      console.warn('teams.json not found, using fallback random PIN');
+      return [];
+    }
+
+    try {
+      const content = fs.readFileSync(configPath, 'utf8');
+      const config = JSON.parse(content);
+      return config.teams || [];
+    } catch (err) {
+      console.error('Failed to load teams.json:', err);
+      return [];
+    }
   }
 
   resetGame() {
@@ -205,47 +235,34 @@ class GameSession {
   // ---- players ----
 
   join(pin, nickname, socketId) {
-    const name =
-      String(nickname || '').trim();
+    // With predefined teams, the "nickname" parameter is actually the PIN
+    // and the "pin" parameter is ignored (kept for backward compatibility).
+    // Players only enter their personal 4-digit PIN.
+    const providedPin = String(nickname || '').trim();
 
-    if (
-      String(pin || '').trim() !==
-      this.pin
-    ) {
+    const teamName = this.pinToTeam.get(providedPin);
+
+    if (!teamName) {
       return {
         error: {
           code: 'WRONG_PIN',
           message:
-            'WRONG PIN — CHECK THE BIG SCREEN'
+            'НЕВЕРНЫЙ ПИН — ПРОВЕРЬТЕ КОД КОМАНДЫ'
         }
       };
     }
 
-    if (
-      name.length < 1 ||
-      name.length > 20
-    ) {
-      return {
-        error: {
-          code: 'BAD_NICKNAME',
-          message:
-            'NICKNAME MUST BE 1–20 CHARS'
-        }
-      };
-    }
+    // Check if this team is already connected
+    const existingPlayer = this.connected().find(
+      p => p.nickname === teamName
+    );
 
-    if (
-      this.connected().some(
-        p =>
-          p.nickname.toLowerCase() ===
-          name.toLowerCase()
-      )
-    ) {
+    if (existingPlayer) {
       return {
         error: {
-          code: 'NICKNAME_TAKEN',
+          code: 'TEAM_CONNECTED',
           message:
-            'NICKNAME TAKEN — PICK ANOTHER'
+            'ЭТА КОМАНДА УЖЕ ПОДКЛЮЧЕНА'
         }
       };
     }
@@ -256,7 +273,7 @@ class GameSession {
           .randomBytes(9)
           .toString('hex'),
 
-      nickname: name,
+      nickname: teamName,
 
       socketId,
 
@@ -1662,6 +1679,10 @@ class GameSession {
       pin:
         this.pin,
 
+      // All configured teams for the presenter
+      teams:
+        this.teams.map(t => ({ name: t.name, pin: t.pin })),
+
       players:
         this.connected()
           .sort(
@@ -1709,10 +1730,67 @@ class GameSession {
   }
 
   adminSnapshot() {
+    // Build ranks from connected players only
     const { ranks } =
       rankPlayers([
         ...this.players.values()
       ]);
+
+    // Build player list including ALL configured teams
+    // Connected players from this.players, unconnected from teams config
+    const connectedPlayers = [...this.players.values()];
+    const connectedTokens = new Set(connectedPlayers.map(p => p.token));
+
+    // Build a map of token -> player for quick lookup
+    const playerByToken = new Map(connectedPlayers.map(p => [p.token, p]));
+
+    const allPlayers = [];
+
+    // First, add connected players with their tokens
+    for (const p of connectedPlayers) {
+      allPlayers.push({
+        token: p.token,
+        nickname: p.nickname,
+        score: p.score,
+        connected: p.connected,
+        hasNetwork: p.hasNetwork,
+        lastPing: p.lastPing,
+        answered: !!p.current,
+        rank: ranks.get(p.token),
+        isPlaceholder: false
+      });
+    }
+
+    // Then add unconnected teams as placeholders (no token, score 0, not connected)
+    for (const team of this.teams) {
+      const isConnected = connectedPlayers.some(p => p.nickname === team.name);
+      if (!isConnected) {
+        // Generate a placeholder token for this team (deterministic based on PIN)
+        const placeholderToken = `team-${team.pin}`;
+        allPlayers.push({
+          token: placeholderToken,
+          nickname: team.name,
+          score: 0,
+          connected: false,
+          hasNetwork: false,
+          lastPing: 0,
+          answered: false,
+          rank: null,
+          isPlaceholder: true
+        });
+      }
+    }
+
+    // Sort: connected first (by score desc, then joinedAt), then unconnected (by team name)
+    allPlayers.sort((a, b) => {
+      if (a.connected !== b.connected) {
+        return a.connected ? -1 : 1;
+      }
+      if (a.connected) {
+        return b.score - a.score || (a.joinedAt || 0) - (b.joinedAt || 0);
+      }
+      return a.nickname.localeCompare(b.nickname, 'ru');
+    });
 
     return {
       state:
@@ -1720,6 +1798,10 @@ class GameSession {
 
       pin:
         this.pin,
+
+      // All configured teams for the join screen
+      teams:
+        this.teams.map(t => ({ name: t.name, pin: t.pin })),
 
       freeAnswerGame:
         this.freeAnswerGame,
@@ -1770,42 +1852,7 @@ class GameSession {
       freeAnswerRemainingMs:
         this.freeAnswerRemainingMs,
 
-      players:
-        [...this.players.values()]
-          .sort(
-            (a, b) =>
-              b.score -
-                a.score ||
-              a.joinedAt -
-                b.joinedAt
-          )
-          .map(p => ({
-            token:
-              p.token,
-
-            nickname:
-              p.nickname,
-
-            score:
-              p.score,
-
-            connected:
-              p.connected,
-
-            hasNetwork:
-              p.hasNetwork,
-
-            lastPing:
-              p.lastPing,
-
-            answered:
-              !!p.current,
-
-            rank:
-              ranks.get(
-                p.token
-              )
-          })),
+      players: allPlayers,
 
       connectedCount:
         this.connected()
@@ -1815,16 +1862,49 @@ class GameSession {
         this.settings(),
 
       // Full answer matrix for the admin's round table.
-      // Each item contains the global question index and all team answers.
+      // Include all configured teams, not just connected ones.
       freeAnswerAnswers:
-        this.order.map((_, questionIndex) => ({
-          questionIndex,
-          answers: this.freeAnswerGradingSnapshot(questionIndex)
-        })),
+        this.order.map((_, questionIndex) => {
+          const grading = this.freeAnswerGradingSnapshot(questionIndex);
+          // Add placeholder entries for unconnected teams
+          const allAnswers = [...grading];
+          for (const team of this.teams) {
+            if (!grading.some(g => g.nickname === team.name)) {
+              allAnswers.push({
+                token: `team-${team.pin}`,
+                nickname: team.name,
+                answer: '',
+                correct: false,
+                score: 0,
+                isPlaceholder: true
+              });
+            }
+          }
+          return {
+            questionIndex,
+            answers: allAnswers
+          };
+        }),
 
       // Keep the legacy current-question field for existing admin code.
-      freeAnswerGrading:
-        this.freeAnswerGradingSnapshot()
+      freeAnswerGrading: (() => {
+        const grading = this.freeAnswerGradingSnapshot();
+        // Add placeholder entries for unconnected teams
+        const allAnswers = [...grading];
+        for (const team of this.teams) {
+          if (!grading.some(g => g.nickname === team.name)) {
+            allAnswers.push({
+              token: `team-${team.pin}`,
+              nickname: team.name,
+              answer: '',
+              correct: false,
+              score: 0,
+              isPlaceholder: true
+            });
+          }
+        }
+        return allAnswers;
+      })()
     };
   }
 

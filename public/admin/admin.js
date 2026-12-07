@@ -385,6 +385,10 @@ function playerDotClass(player) {
   return 'online';
 }
 
+function isPlaceholder(player) {
+  return player.isPlaceholder === true;
+}
+
 
 function formatPing(ts) {
   if (!ts || !Number.isFinite(ts)) return '—';
@@ -402,43 +406,60 @@ function renderPlayers() {
 
   box.innerHTML = '';
 
-  if (!sync.players || !sync.players.length) {
+  const allTeams = sync.players || [];
+
+  if (!allTeams.length) {
     box.innerHTML =
-      '<div class="hint">НЕТ ПОДКЛЮЧЁННЫХ КОМАНД</div>';
+      '<div class="hint">НЕТ НАСТРОЕННЫХ КОМАНД</div>';
 
     return;
   }
 
-  for (const player of sync.players) {
+  for (const player of allTeams) {
     const row = document.createElement('div');
 
+    const isPH = isPlaceholder(player);
     row.className =
       'p-row' +
       (player.connected ? '' : ' offline') +
       (player.connected && player.hasNetwork
         ? ' has-network'
-        : '');
+        : '') +
+      (isPH ? ' placeholder' : '');
+
+    const teamType = player.connected
+      ? 'ТЕЛЕФОН'
+      : (isPH ? 'НЕ ПОДКЛЮЧЕНА' : 'ОФФЛАЙН');
+
+    const scoreDisplay = isPH ? '—' : fmt(player.score);
+    const pingDisplay = player.connected && !isPH
+      ? formatPing(player.lastPing)
+      : '—';
 
     row.innerHTML = `
       <span class="p-dot ${playerDotClass(player)}"></span>
       <span class="p-name">${esc(player.nickname)}</span>
-      <span class="p-type">${player.connected ? 'ТЕЛЕФОН' : 'ОФФЛАЙН'}</span>
-      <span class="p-score">${fmt(player.score)}</span>
-      <span class="p-ping">${formatPing(player.lastPing)}</span>
+      <span class="p-type">${teamType}</span>
+      <span class="p-score">${scoreDisplay}</span>
+      <span class="p-ping">${pingDisplay}</span>
     `;
 
-    const kick = document.createElement('button');
+    // Only show kick button for connected, non-placeholder players
+    if (player.connected && !isPH && player.token) {
+      const kick = document.createElement('button');
 
-    kick.className = 'p-kick';
-    kick.textContent = 'ВЫГНАТЬ';
+      kick.className = 'p-kick';
+      kick.textContent = 'ВЫГНАТЬ';
 
-    kick.addEventListener('click', () => {
-      socket.emit('host:kick', {
-        token: player.token
+      kick.addEventListener('click', () => {
+        socket.emit('host:kick', {
+          token: player.token
+        });
       });
-    });
 
-    row.appendChild(kick);
+      row.appendChild(kick);
+    }
+
     box.appendChild(row);
   }
 }
@@ -1008,7 +1029,8 @@ function renderRoundResults() {
       return Number(question.roundNumber) === roundNumber;
     });
 
-  const players = Array.isArray(sync.players)
+  // Use all configured teams (including placeholders for unconnected teams)
+  const allTeams = Array.isArray(sync.players)
     ? [...sync.players]
     : [];
 
@@ -1035,7 +1057,7 @@ function renderRoundResults() {
 
   body.innerHTML = '';
 
-  if (!players.length) {
+  if (!allTeams.length) {
     body.innerHTML =
       `<tr><td colspan="${questions.length + 1}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
 
@@ -1049,16 +1071,27 @@ function renderRoundResults() {
     return;
   }
 
-  players.sort((a, b) => {
-    return String(a.nickname)
-      .localeCompare(String(b.nickname));
+  // Sort: connected teams first (by score desc), then placeholders alphabetically
+  allTeams.sort((a, b) => {
+    const aPh = isPlaceholder(a);
+    const bPh = isPlaceholder(b);
+
+    if (aPh && !bPh) return 1;
+    if (!aPh && bPh) return -1;
+    if (!aPh && !bPh) {
+      return (b.score || 0) - (a.score || 0);
+    }
+    return String(a.nickname).localeCompare(String(b.nickname));
   });
 
-  for (const player of players) {
+  for (const player of allTeams) {
     const row = document.createElement('tr');
 
     if (!player.connected) {
       row.classList.add('offline');
+    }
+    if (isPlaceholder(player)) {
+      row.classList.add('placeholder');
     }
 
     const teamCell = document.createElement('td');
@@ -1071,22 +1104,18 @@ function renderRoundResults() {
     for (const question of questions) {
       const td = document.createElement('td');
 
-      const questionResult = findQuestionResult(
-        question.index,
-        results
-      );
+      // For placeholder teams, there's no token, so no answer can exist
+      let answerResult = null;
+      if (!isPlaceholder(player) && player.token) {
+        const questionResult = findQuestionResult(
+          question.index,
+          results
+        );
+        answerResult = answerForToken(questionResult, player.token);
+      }
 
-      const answerResult = answerForToken(
-        questionResult,
-        player.token
-      );
-
-      const answer =
-        answerResult?.answer ??
-        '';
-
-      const correct =
-        !!answerResult?.correct;
+      const answer = answerResult?.answer ?? '';
+      const correct = !!answerResult?.correct;
 
       td.className = 'round-answer-cell';
 
@@ -1096,7 +1125,7 @@ function renderRoundResults() {
 
       if (!answerResult || !String(answer).trim()) {
         td.classList.add('empty');
-        td.textContent = '—';
+        td.textContent = isPlaceholder(player) ? '—' : '—';
       } else {
         td.textContent = String(answer);
         td.title = correct
@@ -1104,7 +1133,7 @@ function renderRoundResults() {
           : 'НАЖМИТЕ, ЧТОБЫ НАЧИСЛИТЬ +1';
       }
 
-      if (answerResult) {
+      if (answerResult && !isPlaceholder(player) && player.token) {
         td.addEventListener('click', () => {
           socket.emit('host:gradeFreeAnswer', {
             questionIndex: question.index,

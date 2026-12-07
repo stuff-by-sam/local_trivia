@@ -328,9 +328,12 @@ io.on('connection', socket => {
   on('join', data => {
     data = obj(data);
 
+    // With predefined teams, the client sends the PIN in the 'pin' field.
+    // The session.join() method expects the PIN in the 'nickname' parameter
+    // (for backward compatibility), so we pass data.pin as the second argument.
     const r = session.join(
-      data.pin,
-      data.nickname,
+      '', // pin parameter (ignored by session.join)
+      data.pin, // The actual PIN from the client
       socket.id
     );
 
