@@ -1071,18 +1071,8 @@ function renderRoundResults() {
     return;
   }
 
-  // Sort: connected teams first (by score desc), then placeholders alphabetically
-  allTeams.sort((a, b) => {
-    const aPh = isPlaceholder(a);
-    const bPh = isPlaceholder(b);
-
-    if (aPh && !bPh) return 1;
-    if (!aPh && bPh) return -1;
-    if (!aPh && !bPh) {
-      return (b.score || 0) - (a.score || 0);
-    }
-    return String(a.nickname).localeCompare(String(b.nickname));
-  });
+  // Teams are already in config-file order (server sends sync.players in order);
+  // do not re-sort — the user wants the config order preserved.
 
   for (const player of allTeams) {
     const row = document.createElement('tr');

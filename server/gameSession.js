@@ -1736,39 +1736,35 @@ class GameSession {
         ...this.players.values()
       ]);
 
-    // Build player list including ALL configured teams
-    // Connected players from this.players, unconnected from teams config
+    // Build player list in the SAME ORDER as the config file (teams.json).
+    // For each configured team, use the connected player if present,
+    // otherwise emit a placeholder (not connected, score 0).
     const connectedPlayers = [...this.players.values()];
-    const connectedTokens = new Set(connectedPlayers.map(p => p.token));
-
-    // Build a map of token -> player for quick lookup
-    const playerByToken = new Map(connectedPlayers.map(p => [p.token, p]));
+    const playerByName = new Map(
+      connectedPlayers.map(p => [p.nickname, p])
+    );
 
     const allPlayers = [];
 
-    // First, add connected players with their tokens
-    for (const p of connectedPlayers) {
-      allPlayers.push({
-        token: p.token,
-        nickname: p.nickname,
-        score: p.score,
-        connected: p.connected,
-        hasNetwork: p.hasNetwork,
-        lastPing: p.lastPing,
-        answered: !!p.current,
-        rank: ranks.get(p.token),
-        isPlaceholder: false
-      });
-    }
-
-    // Then add unconnected teams as placeholders (no token, score 0, not connected)
     for (const team of this.teams) {
-      const isConnected = connectedPlayers.some(p => p.nickname === team.name);
-      if (!isConnected) {
-        // Generate a placeholder token for this team (deterministic based on PIN)
-        const placeholderToken = `team-${team.pin}`;
+      const p = playerByName.get(team.name);
+
+      if (p) {
         allPlayers.push({
-          token: placeholderToken,
+          token: p.token,
+          nickname: p.nickname,
+          score: p.score,
+          connected: p.connected,
+          hasNetwork: p.hasNetwork,
+          lastPing: p.lastPing,
+          answered: !!p.current,
+          rank: ranks.get(p.token),
+          isPlaceholder: false
+        });
+      } else {
+        // Generate a placeholder token for this team (deterministic based on PIN)
+        allPlayers.push({
+          token: `team-${team.pin}`,
           nickname: team.name,
           score: 0,
           connected: false,
@@ -1780,17 +1776,6 @@ class GameSession {
         });
       }
     }
-
-    // Sort: connected first (by score desc, then joinedAt), then unconnected (by team name)
-    allPlayers.sort((a, b) => {
-      if (a.connected !== b.connected) {
-        return a.connected ? -1 : 1;
-      }
-      if (a.connected) {
-        return b.score - a.score || (a.joinedAt || 0) - (b.joinedAt || 0);
-      }
-      return a.nickname.localeCompare(b.nickname, 'ru');
-    });
 
     return {
       state:
