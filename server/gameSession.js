@@ -479,6 +479,15 @@ class GameSession {
       return;
     }
 
+    // Build freeAnswerGame from config if not already configured (allows
+    // starting without --free-answer flag, using game_config.json rounds)
+    if (
+      !this.freeAnswerGame ||
+      !this.freeAnswerGame.rounds.length
+    ) {
+      this.freeAnswerGame = this.buildFreeAnswerGameFromConfig();
+    }
+
     if (
       !this.freeAnswerGame ||
       !this.freeAnswerGame.rounds.length

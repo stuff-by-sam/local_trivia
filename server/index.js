@@ -312,14 +312,18 @@ io.on('connection', socket => {
   on('admin:hello', () => {
     // admin:sync carries the PIN and every player's token, and joining this
     // room is what unlocks host:* below — so authorize before, not after.
+    console.log('[admin:hello] socket.id:', socket.id, 'rooms:', [...socket.rooms], 'handshake.address:', socket.handshake.address);
     if (!socketIsAdmin(socket)) {
+      console.log('[admin:hello] DENIED - socketIsAdmin returned false');
       return socket.emit('adminDenied', {
         message:
           'ADMIN IS RESTRICTED TO THE MACHINE RUNNING THE SERVER'
       });
     }
+    console.log('[admin:hello] AUTHORIZED - joining admins room');
 
     socket.join('admins');
+    console.log('[admin:hello] after join, rooms:', [...socket.rooms]);
 
     socket.emit(
       'admin:sync',
@@ -435,8 +439,11 @@ io.on('connection', socket => {
   // ---- operator controls ----
 
   const asAdmin = fn => (...args) => {
+    console.log('[asAdmin] check socket.id:', socket.id, 'rooms:', [...socket.rooms], 'has admins:', socket.rooms.has('admins'));
     if (socket.rooms.has('admins')) {
       fn(...args);
+    } else {
+      console.log('[asAdmin] DENIED - socket not in admins room');
     }
   };
 
@@ -512,6 +519,7 @@ io.on('connection', socket => {
   on(
     'host:start',
     asAdmin(() => {
+      console.log('[host:start] socket.id:', socket.id, 'rooms:', [...socket.rooms]);
       session.start();
     })
   );
