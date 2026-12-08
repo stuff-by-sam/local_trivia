@@ -54,7 +54,7 @@ class GameSession {
 
     if (!fs.existsSync(configPath)) {
       console.warn('game_config.json not found, using fallback');
-      return { teams: [], rounds: [] };
+      return { teams: [], rounds: [], presenter: {} };
     }
 
     try {
@@ -62,11 +62,12 @@ class GameSession {
       const config = JSON.parse(content);
       return {
         teams: config.teams || [],
-        rounds: Array.isArray(config.rounds) ? config.rounds : []
+        rounds: Array.isArray(config.rounds) ? config.rounds : [],
+        presenter: config.presenter || {}
       };
     } catch (err) {
       console.error('Failed to load game_config.json:', err);
-      return { teams: [], rounds: [] };
+      return { teams: [], rounds: [], presenter: {} };
     }
   }
 
@@ -76,6 +77,10 @@ class GameSession {
 
   loadRounds() {
     return this.loadConfig().rounds;
+  }
+
+  loadPresenterConfig() {
+    return this.loadConfig().presenter || {};
   }
 
   resetGame() {
@@ -1684,6 +1689,9 @@ class GameSession {
   // ---- snapshots for reconnecting clients ----
 
   presenterSnapshot() {
+    const presenterConfig = this.loadPresenterConfig();
+    const settings = this.settings();
+
     const snap = {
       state:
         this.state,
@@ -1708,10 +1716,13 @@ class GameSession {
           })),
 
       sound:
-        this.settings().sound,
+        settings.sound,
 
       accent:
-        this.settings().accent
+        presenterConfig.accent || settings.accent,
+
+      bankName:
+        presenterConfig.bankName || settings.bankName
     };
 
     if (
@@ -1942,6 +1953,9 @@ class GameSession {
 
       accent:
         this.settings().accent,
+
+      bankName:
+        this.loadPresenterConfig().bankName || this.settings().bankName,
 
       networkProtection:
         this.settings().networkProtection

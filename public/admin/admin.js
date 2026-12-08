@@ -1152,61 +1152,7 @@ $('results-round')?.addEventListener('change', () => {
 
 
 /* -------------------------------------------------------------------------- */
-/* PRESENTATION SETTINGS                                                      */
-/* -------------------------------------------------------------------------- */
-
-const ACCENT_PRESETS = [
-  '#56ff8a',
-  '#55e6ff',
-  '#ffb347',
-  '#ff6ad5',
-  '#ff6a6a',
-  '#b98cff',
-  '#ffffff'
-];
-
-
-function renderPresentation() {
-  if (!settings) return;
-
-  const bankName =
-    settings.bankName || 'МАРАФОН ПО КВРМ';
-
-  const accent =
-    (settings.accent || ACCENT_DEFAULT)
-      .toLowerCase();
-
-  $('bank-name-preview').textContent =
-    bankName.toUpperCase();
-
-  if (document.activeElement !== $('set-bankname')) {
-    $('set-bankname').value =
-      settings.bankName || '';
-  }
-
-  if (document.activeElement !== $('set-accent')) {
-    $('set-accent').value = accent;
-  }
-
-  $('accent-hex').textContent = accent;
-
-  $('accent-reset').disabled =
-    accent === ACCENT_DEFAULT;
-
-  for (const swatch of $('accent-swatches').children) {
-    swatch.classList.toggle(
-      'on',
-      swatch.dataset.hex === accent
-    );
-  }
-
-  applyAccent(accent);
-}
-
-
 function renderSettings() {
-  renderPresentation();
-
   const group = $('network-protection-group');
   const hint = $('np-hint');
   if (group && settings) {
@@ -1223,83 +1169,6 @@ function renderSettings() {
     }
   }
 }
-
-
-function buildAccentSwatches() {
-  const box = $('accent-swatches');
-
-  if (!box) return;
-
-  box.innerHTML = '';
-
-  for (const hex of ACCENT_PRESETS) {
-    const button = document.createElement('button');
-
-    button.className = 'swatch';
-    button.dataset.hex = hex;
-    button.style.background = hex;
-    button.title = hex;
-
-    button.addEventListener('click', () => {
-      setAccent(hex);
-    });
-
-    box.appendChild(button);
-  }
-}
-
-
-buildAccentSwatches();
-
-
-function setAccent(hex) {
-  hex = String(hex).toLowerCase();
-
-  applyAccent(hex);
-
-  $('accent-hex').textContent = hex;
-
-  putSettings({
-    accent: hex
-  });
-}
-
-
-$('set-accent').addEventListener('input', event => {
-  const hex =
-    event.target.value.toLowerCase();
-
-  $('accent-hex').textContent = hex;
-
-  applyAccent(hex);
-});
-
-
-$('set-accent').addEventListener('change', event => {
-  setAccent(event.target.value);
-});
-
-
-$('accent-reset').addEventListener('click', () => {
-  setAccent(ACCENT_DEFAULT);
-});
-
-
-$('set-bankname').addEventListener('input', event => {
-  const value =
-    event.target.value.trim() ||
-    'МАРАФОН ПО КВРМ';
-
-  $('bank-name-preview').textContent =
-    value.toUpperCase();
-});
-
-
-$('set-bankname').addEventListener('change', event => {
-  putSettings({
-    bankName: event.target.value
-  });
-});
 
 
 setupModePanel();
