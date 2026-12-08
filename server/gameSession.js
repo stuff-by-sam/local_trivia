@@ -99,7 +99,13 @@ class GameSession {
     this.qStart = 0;
     this.qLimit = 60;
 
-    this.freeAnswerGame = null;
+    // Auto-initialize freeAnswerGame from config if free-answer mode is enabled
+    // and no manual configuration exists yet. This allows the game to start
+    // immediately with rounds from game_config.json without requiring the
+    // operator to click "Save" in the admin panel.
+    if (this.enableFreeAnswer && !this.freeAnswerGame) {
+      this.freeAnswerGame = this.buildFreeAnswerGameFromConfig();
+    }
 
     this.freeAnswerPhase = null;
     this.freeAnswerPhaseStart = 0;
@@ -131,6 +137,38 @@ class GameSession {
     this.revealFromSkipOrRestart = false;
 
     this.clearAuto();
+  }
+
+  // Build free-answer game configuration from game_config.json rounds.
+  // Config format: rounds: [11, 5, 6] (question counts per round)
+  // Returns: { rounds: [{ number: 1, questions: [{ number: 1 }, ...] }, ...] }
+  buildFreeAnswerGameFromConfig() {
+    const rounds = this.loadRounds();
+
+    if (!Array.isArray(rounds) || !rounds.length) {
+      return null;
+    }
+
+    const normalized = rounds.map((count, roundIndex) => {
+      const questionCount = Number.isInteger(count) && count > 0 ? count : 1;
+      const questions = Array.from(
+        { length: questionCount },
+        (_, questionIndex) => ({ number: questionIndex + 1 })
+      );
+      return {
+        number: roundIndex + 1,
+        questions
+      };
+    });
+
+    // Filter out rounds with zero questions
+    const validRounds = normalized.filter(round => round.questions.length > 0);
+
+    if (!validRounds.length) {
+      return null;
+    }
+
+    return { rounds: validRounds };
   }
 
   settings() {

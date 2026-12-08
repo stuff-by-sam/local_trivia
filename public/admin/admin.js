@@ -170,7 +170,13 @@ function opControls(s) {
 
   switch (s.state) {
     case 'LOBBY': {
-      const rounds = s.freeAnswerGame?.rounds || [];
+      // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+      const freeRounds = s.freeAnswerGame?.rounds || [];
+      const configRounds = (s.rounds || []).map((count, i) => ({
+        number: i + 1,
+        count
+      }));
+      const rounds = freeRounds.length ? freeRounds : configRounds;
       const contentReady = rounds.length > 0;
 
       const canStart =
@@ -476,15 +482,22 @@ function renderPlayers() {
 /* -------------------------------------------------------------------------- */
 
 function copyRoundsFromServer() {
-  const game = sync?.freeAnswerGame;
+  // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+  const freeGame = sync?.freeAnswerGame;
+  const freeRoundsFromGame = freeGame?.rounds || [];
+  const configRounds = (sync?.rounds || []).map((count, i) => ({
+    number: i + 1,
+    count
+  }));
+  const roundsToCopy = freeRoundsFromGame.length ? freeRoundsFromGame : configRounds;
 
-  if (!game || !Array.isArray(game.rounds)) {
+  if (!roundsToCopy.length) {
     return;
   }
 
-  freeRounds = game.rounds.map(round => ({
+  freeRounds = roundsToCopy.map(round => ({
     number: round.number,
-    count: (round.questions || []).length
+    count: (round.questions || []).length || round.count || 0
   }));
 
   freeRoundsInitialized = true;
@@ -877,7 +890,13 @@ function getRoundResultsData() {
 
 
 function flattenQuestions() {
-  const rounds = sync?.freeAnswerGame?.rounds || [];
+  // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+  const freeRounds = sync?.freeAnswerGame?.rounds || [];
+  const configRounds = (sync?.rounds || []).map((count, i) => ({
+    number: i + 1,
+    questions: Array.from({ length: count }, (_, q) => ({ number: q + 1 }))
+  }));
+  const rounds = freeRounds.length ? freeRounds : configRounds;
 
   const result = [];
   let globalIndex = 0;
@@ -928,7 +947,13 @@ function populateResultsRoundSelect() {
   if (!select || !sync) return;
 
   const previous = select.value;
-  const rounds = sync.freeAnswerGame?.rounds || [];
+  // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+  const freeRounds = sync.freeAnswerGame?.rounds || [];
+  const configRounds = (sync.rounds || []).map((count, i) => ({
+    number: i + 1,
+    count
+  }));
+  const rounds = freeRounds.length ? freeRounds : configRounds;
 
   select.innerHTML = '';
 
@@ -1016,7 +1041,13 @@ function renderRoundResults() {
 
   const roundNumber = getSelectedRoundNumber();
 
-  const rounds = sync.freeAnswerGame?.rounds || [];
+  // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+  const freeRounds = sync.freeAnswerGame?.rounds || [];
+  const configRounds = (sync.rounds || []).map((count, i) => ({
+    number: i + 1,
+    count
+  }));
+  const rounds = freeRounds.length ? freeRounds : configRounds;
 
   const round = rounds.find(
     item => Number(item.number) === roundNumber
