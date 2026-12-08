@@ -18,9 +18,10 @@ const FREE_ANSWER_RECORDING_TOTAL_MS =
 // The session never talks to Socket.IO directly: index.js injects a `bus`.
 
 class GameSession {
-  constructor({ repo, bus }) {
+  constructor({ repo, bus, enableFreeAnswer = false }) {
     this.repo = repo;
     this.bus = bus;
+    this.enableFreeAnswer = enableFreeAnswer;
 
     // Load teams from config file
     this.teams = this.loadTeams();
@@ -48,22 +49,33 @@ class GameSession {
     this.tickTimer.unref?.();
   }
 
-  loadTeams() {
-    const configPath = path.join(__dirname, '..', 'teams.json');
+  loadConfig() {
+    const configPath = path.join(__dirname, '..', 'game_config.json');
 
     if (!fs.existsSync(configPath)) {
-      console.warn('teams.json not found, using fallback random PIN');
-      return [];
+      console.warn('game_config.json not found, using fallback');
+      return { teams: [], rounds: [] };
     }
 
     try {
       const content = fs.readFileSync(configPath, 'utf8');
       const config = JSON.parse(content);
-      return config.teams || [];
+      return {
+        teams: config.teams || [],
+        rounds: Array.isArray(config.rounds) ? config.rounds : []
+      };
     } catch (err) {
-      console.error('Failed to load teams.json:', err);
-      return [];
+      console.error('Failed to load game_config.json:', err);
+      return { teams: [], rounds: [] };
     }
+  }
+
+  loadTeams() {
+    return this.loadConfig().teams;
+  }
+
+  loadRounds() {
+    return this.loadConfig().rounds;
   }
 
   resetGame() {
@@ -1787,6 +1799,14 @@ class GameSession {
       // All configured teams for the join screen
       teams:
         this.teams.map(t => ({ name: t.name, pin: t.pin })),
+
+      // Rounds from config (question counts per round)
+      rounds:
+        this.loadRounds(),
+
+      // Whether free-answer manual configuration is enabled
+      enableFreeAnswer:
+        this.enableFreeAnswer,
 
       freeAnswerGame:
         this.freeAnswerGame,

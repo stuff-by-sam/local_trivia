@@ -22,6 +22,9 @@ const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 
+// Check for --free-answer flag to enable manual round configuration panel
+const ENABLE_FREE_ANSWER = process.argv.includes('--free-answer') || process.argv.includes('-f');
+
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 // The address phones dial. Prefers the primary interface (en0 on macOS) and
@@ -252,7 +255,8 @@ const bus = {
 
 const session = new GameSession({
   repo,
-  bus
+  bus,
+  enableFreeAnswer: ENABLE_FREE_ANSWER
 });
 
 io.on('connection', socket => {

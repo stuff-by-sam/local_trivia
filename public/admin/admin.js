@@ -76,8 +76,16 @@ socket.on('admin:sync', s => {
   sync = s;
   settings = s.settings || {};
 
+  // Show/hide free-answer game panel based on server config
+  const freePanel = document.querySelector('.free-game-panel');
+  if (freePanel) {
+    freePanel.hidden = !s.enableFreeAnswer;
+  }
+
   renderSession();
-  renderFreeAnswerSetup();
+  if (s.enableFreeAnswer) {
+    renderFreeAnswerSetup();
+  }
   renderCurrentGame();
   renderRoundResults();
   renderSettings();
