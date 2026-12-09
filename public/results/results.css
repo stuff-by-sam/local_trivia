@@ -156,8 +156,7 @@
   background: var(--bg-panel);
   /* Ensure opaque background so content doesn't show through during scroll */
   background-color: var(--bg-panel);
-}
-  background-color: var(--bg-panel);
+  border-right: 2px solid var(--c-magenta);
 }
 
 .round-results-table .sigma-header {
