@@ -115,6 +115,35 @@
   z-index: 4;
 }
 
+/* Sigma column (grand total) - second column, also sticky */
+.round-results-table th:nth-child(2),
+.round-results-table td:nth-child(2) {
+  position: sticky;
+  left: 140px; /* width of team column */
+  z-index: 2;
+  min-width: 42px;
+  width: 42px;
+  max-width: 48px;
+  text-align: center;
+  background: var(--bg-panel);
+  /* Ensure opaque background so content doesn't show through during scroll */
+  background-color: var(--bg-panel);
+}
+
+.round-results-table th.sigma-header {
+  z-index: 4;
+  color: var(--c-magenta);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 2px solid var(--c-magenta);
+  vertical-align: middle;
+}
+
+.round-results-table .sigma-cell {
+  font-weight: bold;
+  border-right: 2px solid var(--c-magenta);
+}
+
 /* Ensure sticky header rows have higher z-index than data rows */
 .round-results-table thead th {
   z-index: 3;
@@ -169,7 +198,7 @@
   color: var(--c-green);
   font-size: 9px;
   letter-spacing: 1px;
-  border-right: 2px solid var(--c-green);
+  /* Green stripe removed — border-right omitted to avoid visual artifact next to Σ column */
   vertical-align: middle;
 }
 
@@ -292,6 +321,14 @@
   .round-results-table th:first-child,
   .round-results-table td:first-child {
     min-width: 100px;
+  }
+
+  .round-results-table th:nth-child(2),
+  .round-results-table td:nth-child(2) {
+    left: 100px; /* matches mobile team column width */
+    min-width: 90px;
+    max-width: 140px;
+    width: 90px;
   }
 
   .round-results-table .round-answer-cell {

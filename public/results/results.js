@@ -316,8 +316,8 @@ function renderRoundResults() {
   const rounds = freeRounds.length ? freeRounds : configRounds;
 
   if (!rounds.length) {
-    head.innerHTML = '<tr><th>КОМАНДА</th></tr>';
-    body.innerHTML = '<tr><td class="empty-cell">НЕТ ТУРОВ</td></tr>';
+    head.innerHTML = '<tr><th>КОМАНДА</th><th>Σ</th></tr>';
+    body.innerHTML = '<tr><td class="empty-cell">НЕТ ТУРОВ</td><td class="empty-cell">—</td></tr>';
     return;
   }
 
@@ -335,7 +335,7 @@ function renderRoundResults() {
 
   const results = getRoundResultsData();
 
-  // Calculate total data columns (excluding team column)
+  // Calculate total data columns (excluding team column and Σ column)
   let totalDataCols = 0;
   for (const round of rounds) {
     const questions = questionsByRound.get(round.number) || [];
@@ -343,8 +343,8 @@ function renderRoundResults() {
   }
 
   // Build TWO header rows:
-  // Row 1: "КОМАНДА" + round labels (each spanning its questions + total)
-  // Row 2: empty corner + question headers + total headers for each round
+  // Row 1: "КОМАНДА" + "Σ" + round labels (each spanning its questions + total)
+  // Row 2: empty corner + empty corner + question headers + total headers for each round
   head.innerHTML = '';
 
   // Row 1: Round labels
@@ -355,6 +355,13 @@ function renderRoundResults() {
   teamHeader1.classList.add('team-header');
   teamHeader1.rowSpan = 2; // spans both header rows
   headerRow1.appendChild(teamHeader1);
+
+  // Σ header (grand total) - also spans both rows
+  const sigmaHeader1 = document.createElement('th');
+  sigmaHeader1.textContent = 'Σ';
+  sigmaHeader1.classList.add('sigma-header');
+  sigmaHeader1.rowSpan = 2;
+  headerRow1.appendChild(sigmaHeader1);
 
   for (const round of rounds) {
     const questions = questionsByRound.get(round.number) || [];
@@ -394,7 +401,7 @@ function renderRoundResults() {
   body.innerHTML = '';
 
   if (!allTeams.length) {
-    body.innerHTML = `<tr><td colspan="${1 + totalDataCols}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
+    body.innerHTML = `<tr><td colspan="${2 + totalDataCols}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
     return;
   }
 
@@ -409,7 +416,7 @@ function renderRoundResults() {
   }
 
   if (!hasAnyQuestions) {
-    body.innerHTML = `<tr><td colspan="${1 + totalDataCols}" class="empty-cell">НЕТ ВОПРОСОВ В ТУРАХ</td></tr>`;
+    body.innerHTML = `<tr><td colspan="${2 + totalDataCols}" class="empty-cell">НЕТ ВОПРОСОВ В ТУРАХ</td></tr>`;
     return;
   }
 
@@ -431,7 +438,10 @@ function renderRoundResults() {
     teamCell.textContent = player.nickname;
     row.appendChild(teamCell);
 
-    // For each round, render questions + total
+    // Calculate grand total across all rounds for this player
+    let grandTotal = 0;
+
+    // For each round, render questions + total, and accumulate grand total
     for (const round of rounds) {
       const questions = questionsByRound.get(round.number) || [];
       let roundTotalCorrect = 0;
@@ -480,7 +490,23 @@ function renderRoundResults() {
       }
 
       row.appendChild(totalTd);
+
+      grandTotal += roundTotalCorrect;
     }
+
+    // Insert Σ (grand total) cell as the second cell (after team name)
+    // We need to insert it at position 1 (after team cell)
+    const sigmaTd = document.createElement('td');
+    sigmaTd.textContent = String(grandTotal);
+    sigmaTd.className = 'round-answer-cell sigma-cell';
+    if (grandTotal > 0) {
+      sigmaTd.classList.add('correct');
+    } else {
+      sigmaTd.classList.add('empty');
+    }
+
+    // Insert after team cell (index 1)
+    row.insertBefore(sigmaTd, row.children[1]);
 
     body.appendChild(row);
   }
