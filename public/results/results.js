@@ -360,13 +360,18 @@ function renderRoundResults() {
     headerRow.appendChild(th);
   });
 
+  // Add total column header
+  const totalTh = document.createElement('th');
+  totalTh.textContent = 'ИТОГО';
+  headerRow.appendChild(totalTh);
+
   head.appendChild(headerRow);
 
   body.innerHTML = '';
 
   if (!allTeams.length) {
     body.innerHTML =
-      `<tr><td colspan="${questions.length + 1}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
+      `<tr><td colspan="${questions.length + 2}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
 
     return;
   }
@@ -398,6 +403,9 @@ function renderRoundResults() {
 
     row.appendChild(teamCell);
 
+    // Calculate total correct answers for this player
+    let totalCorrect = 0;
+
     for (const question of questions) {
       const td = document.createElement('td');
 
@@ -419,6 +427,7 @@ function renderRoundResults() {
       if (correct) {
         td.textContent = '1';
         td.classList.add('correct');
+        totalCorrect++;
       } else {
         td.textContent = '0';
         td.classList.add('empty');
@@ -428,6 +437,19 @@ function renderRoundResults() {
 
       row.appendChild(td);
     }
+
+    // Add total cell
+    const totalTd = document.createElement('td');
+    totalTd.textContent = String(totalCorrect);
+    totalTd.className = 'round-answer-cell';
+    // Highlight total if any correct answers
+    if (totalCorrect > 0) {
+      totalTd.classList.add('correct');
+    } else {
+      totalTd.classList.add('empty');
+    }
+
+    row.appendChild(totalTd);
 
     body.appendChild(row);
   }
