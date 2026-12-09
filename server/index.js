@@ -115,6 +115,23 @@ app.get('/admin', (req, res) => {
   sendScreen(res, 'admin');
 });
 
+app.get('/results', (req, res) => {
+  if (!reqIsAdmin(req)) {
+    return res
+      .status(403)
+      .type('text/plain')
+      .send(
+        'РЕЗУЛЬТАТЫ ДОСТУПНЫ ТОЛЬКО НА КОМПЬЮТЕРЕ, ГДЕ ЗАПУЩЕН СЕРВЕР.\n\n' +
+        'Откройте http://localhost:' +
+        PORT +
+        '/results там, или задайте MARATHON_ADMIN_TOKEN\n' +
+        'и добавьте ?k=<token> для просмотра с этого устройства.'
+      );
+  }
+
+  sendScreen(res, 'results');
+});
+
 app.use(express.static(PUBLIC_DIR));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
