@@ -139,6 +139,40 @@
   width: 42px;
   min-width: 36px;
   max-width: 48px;
+  z-index: 1;
+  will-change: background;
+}
+
+/* Team column — sticky first column */
+.round-results-table th:first-child,
+.round-results-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  min-width: 140px;
+  text-align: left;
+  background: var(--bg-panel);
+  /* Ensure opaque background so content doesn't show through during scroll */
+  background-color: var(--bg-panel);
+  will-change: left;
+}
+
+/* Sigma column — positioned right after the team column, highest z-index */
+.round-results-table .sigma-header,
+.round-results-table .sigma-cell {
+  position: sticky;
+  left: 140px; /* width of team column - stays right after frozen team column */
+  z-index: 20;
+  min-width: 42px;
+  width: 42px;
+  max-width: 48px;
+  text-align: center;
+  background: var(--bg-panel);
+  /* Ensure opaque background so content doesn't show through during scroll */
+  background-color: var(--bg-panel);
+  will-change: left;
+  /* Create explicit stacking context */
+  isolation: isolate;
 }
 
 .round-results-table th:first-child,
@@ -272,64 +306,6 @@
 
 .summary-table .summary-cell.empty {
   color: var(--c-dim);
-}
-
-/* Sigma column (grand total) - second column, also sticky */
-.round-results-table .sigma-header,
-.round-results-table .sigma-cell {
-  position: sticky;
-  left: 140px; /* width of team column - stays right after frozen team column */
-  z-index: 4;
-  min-width: 42px;
-  width: 42px;
-  max-width: 48px;
-  text-align: center;
-  background: var(--bg-panel);
-  /* Ensure opaque background so content doesn't show through during scroll */
-  background-color: var(--bg-panel);
-}
-
-/* Sigma header */
-.round-results-table .sigma-header {
-  position: sticky;
-  left: 140px; /* width of team column - stays right after frozen team column */
-  z-index: 10;
-  min-width: 42px;
-  width: 42px;
-  max-width: 48px;
-  text-align: center;
-  background: var(--bg-panel);
-  /* Ensure opaque background so content doesn't show through during scroll */
-  background-color: var(--bg-panel);
-}
-
-/* Sigma cell */
-.round-results-table .sigma-cell {
-  position: sticky;
-  left: 140px; /* width of team column - stays right after frozen team column */
-  z-index: 10;
-  min-width: 42px;
-  width: 42px;
-  max-width: 48px;
-  text-align: center;
-  background: var(--bg-panel);
-  /* Ensure opaque background so content doesn't show through during scroll */
-  background-color: var(--bg-panel);
-  border-right: 2px solid var(--c-magenta);
-}
-
-.round-results-table .sigma-header {
-  z-index: 4;
-  color: var(--c-magenta);
-  font-size: 9px;
-  letter-spacing: 1px;
-  border-right: 2px solid var(--c-magenta);
-  vertical-align: middle;
-}
-
-.round-results-table .sigma-cell {
-  font-weight: bold;
-  border-right: 2px solid var(--c-magenta);
 }
 
 /* Ensure sticky header rows have higher z-index than data rows */
