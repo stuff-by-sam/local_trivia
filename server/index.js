@@ -137,6 +137,7 @@ const io = new Server(server, {
 // ---- game session, wired to Socket.IO through a small bus ----
 
 let pushAdminSoon = null;
+let pushResultsSoon = null;
 
 function pushAdmins() {
   // Coalesce bursts into one sync per 150 ms.
@@ -148,6 +149,19 @@ function pushAdmins() {
     io
       .to('admins')
       .emit('admin:sync', session.adminSnapshot());
+  }, 150);
+}
+
+function pushResults() {
+  // Coalesce bursts into one sync per 150 ms.
+  if (pushResultsSoon) return;
+
+  pushResultsSoon = setTimeout(() => {
+    pushResultsSoon = null;
+
+    io
+      .to('results')
+      .emit('results:sync', session.resultsSnapshot());
   }, 150);
 }
 
@@ -167,6 +181,7 @@ const bus = {
       });
 
     pushAdmins();
+    pushResults();
   },
 
   questionStart(payload) {
@@ -180,6 +195,7 @@ const bus = {
       );
 
     pushAdmins();
+    pushResults();
   },
 
   answerAck(player, payload) {
@@ -196,22 +212,26 @@ const bus = {
       .emit('answeredCount', payload);
 
     pushAdmins();
+    pushResults();
   },
 
   freeAnswerPhase(payload) {
     io.emit('freeAnswerPhase', payload);
     pushAdmins();
+    pushResults();
   },
 
   // Called when an answer draft or grading result changes.
   // pushAdmins() coalesces frequent updates into one sync per 150 ms.
   adminChanged() {
     pushAdmins();
+    pushResults();
   },
 
   questionEnd(payload) {
     io.emit('questionEnd', payload);
     pushAdmins();
+    pushResults();
   },
 
   personalResult(player, payload) {
@@ -233,11 +253,13 @@ const bus = {
   gameOver(payload) {
     io.emit('gameOver', payload);
     pushAdmins();
+    pushResults();
   },
 
   stateChange(state) {
     io.emit('stateChange', { state });
     pushAdmins();
+    pushResults();
   },
 
   kicked(socketId) {
