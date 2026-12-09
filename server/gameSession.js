@@ -2035,16 +2035,30 @@ class GameSession {
       settings: this.settings(),
       // For results table: flat answers array keyed by question index
       // Each entry: { questionIndex, answers: [{ token, nickname, answer, correct }] }
+      // Include placeholder entries for unconnected teams (like adminSnapshot)
       answers: this.order.map((_, questionIndex) => {
         const results = this.freeAnswerGradingSnapshot(questionIndex);
+        // Add placeholder entries for unconnected teams
+        const allAnswers = results.map(r => ({
+          token: r.token,
+          nickname: r.nickname,
+          answer: r.answer,
+          correct: r.correct
+        }));
+        for (const team of this.teams) {
+          if (!results.some(r => r.nickname === team.name)) {
+            allAnswers.push({
+              token: `team-${team.pin}`,
+              nickname: team.name,
+              answer: '',
+              correct: false,
+              isPlaceholder: true
+            });
+          }
+        }
         return {
           questionIndex,
-          answers: results.map(r => ({
-            token: r.token,
-            nickname: r.nickname,
-            answer: r.answer,
-            correct: r.correct
-          }))
+          answers: allAnswers
         };
       })
     };
