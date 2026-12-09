@@ -751,6 +751,8 @@ class GameSession {
         this.finalizeFreeAnswer();
         return false;
       }
+    } else if (this.freeAnswerPhase === 'paused') {
+      // Allow drafting during pause (between subquestions or manual pause)
     } else {
       return false;
     }
@@ -806,7 +808,8 @@ class GameSession {
 
     if (
       this.freeAnswerPhase !== 'active' &&
-      this.freeAnswerPhase !== 'recording'
+      this.freeAnswerPhase !== 'recording' &&
+      this.freeAnswerPhase !== 'paused'
     ) {
       return;
     }
@@ -891,6 +894,13 @@ class GameSession {
           Date.now();
 
         this.freeAnswerPhaseLimit = 0;
+
+        // Clear p.current so players can submit answers during the pause phase.
+        // The previous answer submitted during active phase is preserved in
+        // freeAnswerResults, but p.current would block new submissions.
+        for (const p of this.players.values()) {
+          p.current = null;
+        }
 
         this.bus.freeAnswerPhase({
           phase: 'paused',

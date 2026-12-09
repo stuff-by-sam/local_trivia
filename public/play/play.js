@@ -106,12 +106,11 @@ function canEditFreeAnswer() {
   return (
     !!question &&
     !freeAnswerLocked &&
-    !freeAnswerPaused &&
     !(networkProtection && hasNetwork) &&
-    (
-      !freeAnswerRecording ||
-      freeAnswerRecording
-    )
+    !networkBlockedPermanent &&
+    // Can edit during: active phase, paused (between subquestions), recording (10s to write answer)
+    // Cannot edit after question ends (REVEAL state) - handled by questionEnd handler
+    (freeAnswerPaused || freeAnswerRecording || question.phase === 'active')
   );
 }
 
@@ -474,7 +473,6 @@ function renderQuestion(payload = {}) {
 function submitFreeAnswer() {
   if (
     !question ||
-    freeAnswerPaused ||
     freeAnswerLocked ||
     (networkProtection && hasNetwork)
   ) {
@@ -529,11 +527,17 @@ function updateFreeAnswerUI() {
   }
 
   if (freeAnswerPaused) {
-    input.disabled = true;
-    button.disabled = true;
+    // During pause, allow editing and submit unless already locked
+    const locked = freeAnswerLocked || isNetworkBlocked || networkBlockedPermanent;
+    input.disabled = locked;
+    button.disabled = locked;
 
     phaseLabel.hidden = false;
-    status.textContent = 'ПАУЗА';
+    status.textContent = locked
+      ? (isNetworkBlocked || networkBlockedPermanent
+        ? 'ОТКЛЮЧИТЕ ИНТЕРНЕТ'
+        : 'ОТВЕТ ЗАФИКСИРОВАН')
+      : 'ПАУЗА — МОЖНО ДОПИСЫВАТЬ ОТВЕТ';
 
     $('q-warning').hidden = true;
     return;
