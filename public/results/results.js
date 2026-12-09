@@ -127,17 +127,80 @@ function renderSummaryTable() {
 
   if (!head || !body) return;
 
+  // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
+  const freeRounds = sync.freeAnswerGame?.rounds || [];
+  const configRounds = (sync.rounds || []).map((count, i) => ({
+    number: i + 1,
+    count
+  }));
+  const rounds = freeRounds.length ? freeRounds : configRounds;
+
+  if (!rounds.length) {
+    head.innerHTML = '<tr><th>КОМАНДА</th><th>Σ</th></tr>';
+    body.innerHTML = '<tr><td class="empty-cell">НЕТ ТУРОВ</td><td class="empty-cell">—</td></tr>';
+    return;
+  }
+
+  // Get all questions grouped by round
+  const allQuestions = flattenQuestions();
+  const questionsByRound = new Map();
+  for (const round of rounds) {
+    questionsByRound.set(round.number, allQuestions.filter(q => Number(q.roundNumber) === round.number));
+  }
+
   // Use all configured teams (including placeholders for unconnected teams)
   const allTeams = Array.isArray(sync.players)
     ? [...sync.players]
     : [];
 
-  head.innerHTML = '<tr><th>КОМАНДА</th></tr>';
+  const results = getRoundResultsData();
+
+  // Build header: КОМАНДА | Σ | T1 | T2 | ...
+  head.innerHTML = '';
+  const headerRow = document.createElement('tr');
+
+  const teamHeader = document.createElement('th');
+  teamHeader.textContent = 'КОМАНДА';
+  teamHeader.classList.add('team-header');
+  headerRow.appendChild(teamHeader);
+
+  // Σ header (grand total)
+  const sigmaHeader = document.createElement('th');
+  sigmaHeader.textContent = 'Σ';
+  sigmaHeader.classList.add('sigma-header');
+  headerRow.appendChild(sigmaHeader);
+
+  // Round total headers (T1, T2, ...)
+  for (const round of rounds) {
+    const roundHeader = document.createElement('th');
+    roundHeader.textContent = `T${round.number}`;
+    roundHeader.classList.add('round-total-header');
+    headerRow.appendChild(roundHeader);
+  }
+
+  head.appendChild(headerRow);
 
   body.innerHTML = '';
 
   if (!allTeams.length) {
-    body.innerHTML = '<tr><td class="empty-cell">НЕТ КОМАНД</td></tr>';
+    const colSpan = 2 + rounds.length;
+    body.innerHTML = `<tr><td colspan="${colSpan}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
+    return;
+  }
+
+  // Check if any round has questions
+  let hasAnyQuestions = false;
+  for (const round of rounds) {
+    const questions = questionsByRound.get(round.number) || [];
+    if (questions.length > 0) {
+      hasAnyQuestions = true;
+      break;
+    }
+  }
+
+  if (!hasAnyQuestions) {
+    const colSpan = 2 + rounds.length;
+    body.innerHTML = `<tr><td colspan="${colSpan}" class="empty-cell">НЕТ ВОПРОСОВ В ТУРАХ</td></tr>`;
     return;
   }
 
@@ -155,6 +218,54 @@ function renderSummaryTable() {
     teamCell.className = 'team-cell';
     teamCell.textContent = player.nickname;
     row.appendChild(teamCell);
+
+    // Calculate per-round totals and grand total
+    let grandTotal = 0;
+    const roundTotals = [];
+
+    for (const round of rounds) {
+      const questions = questionsByRound.get(round.number) || [];
+      let roundTotalCorrect = 0;
+
+      for (const question of questions) {
+        let answerResult = null;
+        if (!isPlaceholder(player) && player.token) {
+          const questionResult = findQuestionResult(question.index, results);
+          answerResult = answerForToken(questionResult, player.token);
+        }
+        if (!!answerResult?.correct) {
+          roundTotalCorrect++;
+        }
+      }
+
+      roundTotals.push(roundTotalCorrect);
+      grandTotal += roundTotalCorrect;
+    }
+
+    // Insert Σ (grand total) cell as second cell
+    const sigmaTd = document.createElement('td');
+    sigmaTd.textContent = String(grandTotal);
+    sigmaTd.className = 'summary-cell sigma-cell';
+    if (grandTotal > 0) {
+      sigmaTd.classList.add('correct');
+    } else {
+      sigmaTd.classList.add('empty');
+    }
+    row.appendChild(sigmaTd);
+
+    // Insert round total cells
+    for (let i = 0; i < roundTotals.length; i++) {
+      const roundTotal = roundTotals[i];
+      const td = document.createElement('td');
+      td.textContent = String(roundTotal);
+      td.className = 'summary-cell round-total-cell';
+      if (roundTotal > 0) {
+        td.classList.add('correct');
+      } else {
+        td.classList.add('empty');
+      }
+      row.appendChild(td);
+    }
 
     body.appendChild(row);
   }

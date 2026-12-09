@@ -236,6 +236,40 @@
   text-overflow: ellipsis;
 }
 
+/* Summary table headers and cells */
+.summary-table th.round-total-header {
+  background: var(--bg-panel);
+  color: var(--c-amber);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 2px solid var(--c-amber);
+  vertical-align: middle;
+  min-width: 36px;
+  width: 36px;
+  max-width: 48px;
+}
+
+.summary-table .summary-cell {
+  font-weight: bold;
+  border-right: 1px solid var(--line-faint);
+  min-width: 36px;
+  width: 36px;
+  max-width: 48px;
+  text-align: center;
+  background: var(--bg-panel);
+  background-color: var(--bg-panel);
+}
+
+.summary-table .summary-cell.correct {
+  background: rgba(var(--c-green-rgb), .15);
+  color: var(--c-green);
+  box-shadow: inset 0 0 0 1px rgba(var(--c-green-rgb), .35);
+}
+
+.summary-table .summary-cell.empty {
+  color: var(--c-dim);
+}
+
 /* Sigma column (grand total) - second column, also sticky */
 .round-results-table .sigma-header,
 .round-results-table .sigma-cell {
