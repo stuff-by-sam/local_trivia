@@ -115,8 +115,68 @@ function renderResults() {
       qTotal ? `Q ${qNum}/${qTotal}` : 'READY';
   }
 
+  renderSummaryTable();
   renderRoundResults();
 }
+
+function renderSummaryTable() {
+  if (!sync) return;
+
+  const head = $('summary-head');
+  const body = $('summary-body');
+
+  if (!head || !body) return;
+
+  // Use all configured teams (including placeholders for unconnected teams)
+  const allTeams = Array.isArray(sync.players)
+    ? [...sync.players]
+    : [];
+
+  head.innerHTML = '<tr><th>КОМАНДА</th></tr>';
+
+  body.innerHTML = '';
+
+  if (!allTeams.length) {
+    body.innerHTML = '<tr><td class="empty-cell">НЕТ КОМАНД</td></tr>';
+    return;
+  }
+
+  for (const player of allTeams) {
+    const row = document.createElement('tr');
+
+    if (!player.connected) {
+      row.classList.add('offline');
+    }
+    if (isPlaceholder(player)) {
+      row.classList.add('placeholder');
+    }
+
+    const teamCell = document.createElement('td');
+    teamCell.className = 'team-cell';
+    teamCell.textContent = player.nickname;
+    row.appendChild(teamCell);
+
+    body.appendChild(row);
+  }
+}
+
+/* Tab switching logic */
+document.addEventListener('DOMContentLoaded', () => {
+  const tabButtons = document.querySelectorAll('.results-tab-btn');
+  const tabContents = document.querySelectorAll('.results-tab-content');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      tabContents.forEach(c => c.classList.remove('active'));
+      document.getElementById(tab + '-tab')?.classList.add('active');
+    });
+  });
+});
 
 /* -------------------------------------------------------------------------- */
 /* ROUND RESULTS                                                              */

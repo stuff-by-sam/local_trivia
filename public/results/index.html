@@ -25,23 +25,51 @@
     <section class="panel results-panel-full">
       <div class="panel-head">┌ РЕЗУЛЬТАТЫ ТУРОВ</div>
 
-      <div class="panel-body gap11">
-        <div class="round-results-wrap">
-          <table class="grading-table round-results-table">
-            <thead id="round-results-head">
-              <tr>
-                <th>КОМАНДА</th>
-              </tr>
-            </thead>
+      <div class="results-tabs">
+        <button class="results-tab-btn active" data-tab="summary">ИТОГ</button>
+        <button class="results-tab-btn" data-tab="details">ПОДРОБНО</button>
+      </div>
 
-            <tbody id="round-results-body">
-              <tr>
-                <td class="empty-cell">
-                  ЖДЁМ ИГРУ
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="panel-body gap11">
+        <!-- ИТОГ tab -->
+        <div id="summary-tab" class="results-tab-content active">
+          <div class="round-results-wrap">
+            <table class="grading-table round-results-table summary-table">
+              <thead id="summary-head">
+                <tr>
+                  <th>КОМАНДА</th>
+                </tr>
+              </thead>
+              <tbody id="summary-body">
+                <tr>
+                  <td class="empty-cell">
+                    ЖДЁМ ИГРУ
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ПОДРОБНО tab -->
+        <div id="details-tab" class="results-tab-content">
+          <div class="round-results-wrap">
+            <table class="grading-table round-results-table">
+              <thead id="round-results-head">
+                <tr>
+                  <th>КОМАНДА</th>
+                </tr>
+              </thead>
+
+              <tbody id="round-results-body">
+                <tr>
+                  <td class="empty-cell">
+                    ЖДЁМ ИГРУ
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
