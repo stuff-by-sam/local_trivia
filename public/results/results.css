@@ -116,11 +116,11 @@
 }
 
 /* Sigma column (grand total) - second column, also sticky */
-.round-results-table th:nth-child(2),
-.round-results-table td:nth-child(2) {
+.round-results-table .sigma-header,
+.round-results-table .sigma-cell {
   position: sticky;
-  left: 140px; /* width of team column */
-  z-index: 2;
+  left: 140px; /* width of team column - stays right after frozen team column */
+  z-index: 4;
   min-width: 42px;
   width: 42px;
   max-width: 48px;
@@ -130,7 +130,37 @@
   background-color: var(--bg-panel);
 }
 
-.round-results-table th.sigma-header {
+/* Sigma header */
+.round-results-table .sigma-header {
+  position: sticky;
+  left: 140px; /* width of team column - stays right after frozen team column */
+  z-index: 4;
+  min-width: 42px;
+  width: 42px;
+  max-width: 48px;
+  text-align: center;
+  background: var(--bg-panel);
+  /* Ensure opaque background so content doesn't show through during scroll */
+  background-color: var(--bg-panel);
+}
+
+/* Sigma cell */
+.round-results-table .sigma-cell {
+  position: sticky;
+  left: 140px; /* width of team column - stays right after frozen team column */
+  z-index: 4;
+  min-width: 42px;
+  width: 42px;
+  max-width: 48px;
+  text-align: center;
+  background: var(--bg-panel);
+  /* Ensure opaque background so content doesn't show through during scroll */
+  background-color: var(--bg-panel);
+}
+  background-color: var(--bg-panel);
+}
+
+.round-results-table .sigma-header {
   z-index: 4;
   color: var(--c-magenta);
   font-size: 9px;
