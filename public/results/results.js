@@ -72,10 +72,10 @@ socket.on('connect_error', err => {
 /* -------------------------------------------------------------------------- */
 
 const BADGE_COLORS = {
-  QUESTION_ACTIVE: 'var(--c-amber)',
-  REVEAL: 'var(--c-amber)',
+  QUESTION_ACTIVE: 'var(--c-green)',
+  REVEAL: 'var(--c-green)',
   PODIUM: 'var(--c-magenta)',
-  PAUSED: 'var(--c-amber)'
+  PAUSED: 'var(--c-green)'
 };
 
 function isPlaceholder(player) {

@@ -78,13 +78,14 @@
 
 .results-tab-btn:hover {
   color: var(--c-text);
-  border-color: var(--c-amber);
+  border-color: var(--c-green);
 }
 
 .results-tab-btn.active {
   color: var(--bg-panel);
-  background: var(--c-amber);
-  border-color: var(--c-amber);
+  background: var(--c-green);
+  border-color: var(--c-green);
+  box-shadow: 0 0 10px rgba(var(--c-green-rgb), .35);
 }
 
 .results-tab-content {
