@@ -40,7 +40,7 @@ function api(path, options = {}) {
 /* -------------------------------------------------------------------------- */
 
 socket.on('connect', () => {
-  socket.emit('admin:hello');
+  socket.emit('results:hello');
 });
 
 
@@ -57,7 +57,7 @@ socket.on('adminDenied', d => {
 });
 
 
-socket.on('admin:sync', s => {
+socket.on('results:sync', s => {
   sync = s;
   settings = s.settings || {};
   renderResults();

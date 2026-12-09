@@ -1971,6 +1971,85 @@ class GameSession {
     };
   }
 
+  // Results snapshot for public /results page — read-only view.
+  // This mirrors the admin data structure but only includes what's needed
+  // for the results table display, without requiring admin auth.
+  resultsSnapshot() {
+    const { ranks } =
+      rankPlayers([
+        ...this.players.values()
+      ]);
+
+    const allPlayers = [];
+
+    for (const team of this.teams) {
+      const p = [...this.players.values()].find(
+        x => x.nickname === team.name
+      );
+
+      if (p) {
+        allPlayers.push({
+          token: p.token,
+          nickname: p.nickname,
+          score: p.score,
+          connected: p.connected,
+          rank: ranks.get(p.token)
+        });
+      } else {
+        allPlayers.push({
+          token: `team-${team.pin}`,
+          nickname: team.name,
+          score: 0,
+          connected: false,
+          rank: null
+        });
+      }
+    }
+
+    return {
+      state: this.state,
+      pin: this.pin,
+      teams: this.teams.map(t => ({ name: t.name, pin: t.pin })),
+      rounds: this.loadRounds(),
+      enableFreeAnswer: this.enableFreeAnswer,
+      freeAnswerGame: this.freeAnswerGame,
+      pendingType: this.pendingType,
+      qNum: this.idx + 1,
+      qTotal: this.order.length,
+      currentIndex: this.idx,
+      currentQuestion: this.current
+        ? {
+            roundNumber: this.current.roundNumber,
+            questionNumber: this.current.questionNumber,
+            type: this.current.type
+          }
+        : null,
+      freeAnswerPhase: this.freeAnswerPhase,
+      freeAnswerSubQuestion: this.freeAnswerSubQuestion,
+      freeAnswerPhaseStart: this.freeAnswerPhaseStart,
+      freeAnswerPhaseLimit: this.freeAnswerPhaseLimit,
+      freeAnswerPauseReason: this.freeAnswerPauseReason,
+      freeAnswerRemainingMs: this.freeAnswerRemainingMs,
+      players: allPlayers,
+      connectedCount: this.connected().length,
+      settings: this.settings(),
+      // For results table: flat answers array keyed by question index
+      // Each entry: { questionIndex, answers: [{ token, nickname, answer, correct }] }
+      answers: this.order.map((_, questionIndex) => {
+        const results = this.freeAnswerGradingSnapshot(questionIndex);
+        return {
+          questionIndex,
+          answers: results.map(r => ({
+            token: r.token,
+            nickname: r.nickname,
+            answer: r.answer,
+            correct: r.correct
+          }))
+        };
+      })
+    };
+  }
+
   playerSnapshot(p) {
     const snap = {
       token:
