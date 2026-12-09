@@ -134,7 +134,7 @@
 .round-results-table .sigma-header {
   position: sticky;
   left: 140px; /* width of team column - stays right after frozen team column */
-  z-index: 4;
+  z-index: 10;
   min-width: 42px;
   width: 42px;
   max-width: 48px;
@@ -148,7 +148,7 @@
 .round-results-table .sigma-cell {
   position: sticky;
   left: 140px; /* width of team column - stays right after frozen team column */
-  z-index: 4;
+  z-index: 10;
   min-width: 42px;
   width: 42px;
   max-width: 48px;
