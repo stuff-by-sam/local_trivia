@@ -31,7 +31,7 @@ db.exec(`
   );
 `);
 
-const ACCENT_DEFAULT = '#56ff8a';
+const ACCENT_DEFAULT = '#ffffff';
 const BANK_NAME_DEFAULT = 'МАРАФОН ПО КВРМ';
 const BANK_NAME_MAX = 28; // longer than this wraps the presenter header
 
