@@ -204,22 +204,8 @@ function renderSummaryTable() {
     return;
   }
 
-  for (const player of allTeams) {
-    const row = document.createElement('tr');
-
-    if (!player.connected) {
-      row.classList.add('offline');
-    }
-    if (isPlaceholder(player)) {
-      row.classList.add('placeholder');
-    }
-
-    const teamCell = document.createElement('td');
-    teamCell.className = 'team-cell';
-    teamCell.textContent = player.nickname;
-    row.appendChild(teamCell);
-
-    // Calculate per-round totals and grand total
+  // Calculate sorting keys for each team: grand total, then per-round totals backward
+  const teamsWithScores = allTeams.map(player => {
     let grandTotal = 0;
     const roundTotals = [];
 
@@ -241,6 +227,40 @@ function renderSummaryTable() {
       roundTotals.push(roundTotalCorrect);
       grandTotal += roundTotalCorrect;
     }
+
+    return { player, grandTotal, roundTotals };
+  });
+
+  // Sort by: grand total descending, then per-round totals backward (last round first, then previous, etc.)
+  teamsWithScores.sort((a, b) => {
+    // First by grand total
+    if (b.grandTotal !== a.grandTotal) {
+      return b.grandTotal - a.grandTotal;
+    }
+    // Then by rounds in reverse order (last round first, then second-to-last, etc.)
+    for (let i = rounds.length - 1; i >= 0; i--) {
+      if (b.roundTotals[i] !== a.roundTotals[i]) {
+        return b.roundTotals[i] - a.roundTotals[i];
+      }
+    }
+    return 0;
+  });
+
+  // Render sorted teams
+  for (const { player, grandTotal, roundTotals } of teamsWithScores) {
+    const row = document.createElement('tr');
+
+    if (!player.connected) {
+      row.classList.add('offline');
+    }
+    if (isPlaceholder(player)) {
+      row.classList.add('placeholder');
+    }
+
+    const teamCell = document.createElement('td');
+    teamCell.className = 'team-cell';
+    teamCell.textContent = player.nickname;
+    row.appendChild(teamCell);
 
     // Insert Σ (grand total) cell as second cell
     const sigmaTd = document.createElement('td');
@@ -308,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 
 function getRoundResultsData() {
-  const data = sync?.freeAnswerAnswers;
+  const data = sync?.answers;
 
   if (Array.isArray(data)) {
     return data;
