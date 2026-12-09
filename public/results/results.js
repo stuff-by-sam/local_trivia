@@ -355,7 +355,7 @@ function renderRoundResults() {
     const th = document.createElement('th');
 
     th.textContent =
-      `Q${question.questionNumber} · ${String(question.type || 'normal').toUpperCase()}`;
+      `Q${question.questionNumber}`;
 
     headerRow.appendChild(th);
   });
@@ -411,23 +411,17 @@ function renderRoundResults() {
         answerResult = answerForToken(questionResult, player.token);
       }
 
-      const answer = answerResult?.answer ?? '';
       const correct = !!answerResult?.correct;
 
       td.className = 'round-answer-cell';
 
+      // Show 1 if correct, 0 if not
       if (correct) {
+        td.textContent = '1';
         td.classList.add('correct');
-      }
-
-      if (!answerResult || !String(answer).trim()) {
-        td.classList.add('empty');
-        td.textContent = isPlaceholder(player) ? '—' : '—';
       } else {
-        td.textContent = String(answer);
-        td.title = correct
-          ? 'ПРАВИЛЬНЫЙ ОТВЕТ'
-          : 'ОТВЕТ НЕ НАЧИСЛЕН';
+        td.textContent = '0';
+        td.classList.add('empty');
       }
 
       // No click handler for grading — this is read-only
