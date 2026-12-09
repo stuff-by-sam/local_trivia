@@ -104,9 +104,68 @@
   z-index: 4;
 }
 
-.round-results-table th:nth-child(2),
-.round-results-table td:nth-child(2) {
-  min-width: 55px;
+
+/* Round label header spanning multiple columns (row 1) */
+.round-results-table th.round-label-header {
+  background: var(--bg-panel);
+  color: var(--c-amber);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 2px solid var(--c-amber);
+  padding: 7px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Question headers (row 2) */
+.round-results-table th.question-header {
+  background: var(--bg-panel);
+  color: var(--c-green);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 1px solid var(--line-faint);
+  padding: 5px 4px;
+}
+
+/* Total header (row 2) */
+.round-results-table th.total-header {
+  background: var(--bg-panel);
+  color: var(--c-magenta);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 2px solid var(--c-magenta);
+  padding: 5px 4px;
+}
+
+/* Team header (spans both header rows) */
+.round-results-table th.team-header {
+  background: var(--bg-panel);
+  color: var(--c-green);
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-right: 2px solid var(--c-green);
+  vertical-align: middle;
+}
+
+/* Total cells in rows */
+.round-results-table .total-cell {
+  font-weight: bold;
+  border-right: 2px solid var(--c-magenta);
+}
+
+/* Separator between rounds - right border on the last cell of each round (the total cell) */
+.round-results-table td.total-cell:not(:last-child) {
+  border-right: 3px solid var(--c-amber);
+}
+
+/* Separator in header between rounds (on total headers in row 2) */
+.round-results-table th.total-header:not(:last-child) {
+  border-right: 3px solid var(--c-amber);
+}
+
+/* Separator in header row 1 (on round label headers) */
+.round-results-table th.round-label-header:not(:last-child) {
+  border-right: 3px solid var(--c-amber);
 }
 
 .round-results-table td {
@@ -164,8 +223,8 @@
 }
 
 .round-results-table .round-answer-cell {
-  min-width: 120px;
-  max-width: 200px;
+  min-width: 36px;
+  max-width: 48px;
   white-space: normal;
   overflow-wrap: anywhere;
   color: var(--c-text-soft);

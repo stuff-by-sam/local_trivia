@@ -307,10 +307,6 @@ function renderRoundResults() {
 
   if (!head || !body) return;
 
-  populateResultsRoundSelect();
-
-  const roundNumber = getSelectedRoundNumber();
-
   // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
   const freeRounds = sync.freeAnswerGame?.rounds || [];
   const configRounds = (sync.rounds || []).map((count, i) => ({
@@ -319,22 +315,18 @@ function renderRoundResults() {
   }));
   const rounds = freeRounds.length ? freeRounds : configRounds;
 
-  const round = rounds.find(
-    item => Number(item.number) === roundNumber
-  );
-
-  if (!round) {
-    head.innerHTML = '';
-    body.innerHTML =
-      '<tr><td class="empty-cell">ТУР НЕ ВЫБРАН</td></tr>';
-
+  if (!rounds.length) {
+    head.innerHTML = '<tr><th>КОМАНДА</th></tr>';
+    body.innerHTML = '<tr><td class="empty-cell">НЕТ ТУРОВ</td></tr>';
     return;
   }
 
-  const questions = flattenQuestions()
-    .filter(question => {
-      return Number(question.roundNumber) === roundNumber;
-    });
+  // Get all questions grouped by round
+  const allQuestions = flattenQuestions();
+  const questionsByRound = new Map();
+  for (const round of rounds) {
+    questionsByRound.set(round.number, allQuestions.filter(q => Number(q.roundNumber) === round.number));
+  }
 
   // Use all configured teams (including placeholders for unconnected teams)
   const allTeams = Array.isArray(sync.players)
@@ -343,43 +335,81 @@ function renderRoundResults() {
 
   const results = getRoundResultsData();
 
+  // Calculate total data columns (excluding team column)
+  let totalDataCols = 0;
+  for (const round of rounds) {
+    const questions = questionsByRound.get(round.number) || [];
+    totalDataCols += questions.length + 1; // questions + total
+  }
+
+  // Build TWO header rows:
+  // Row 1: "КОМАНДА" + round labels (each spanning its questions + total)
+  // Row 2: empty corner + question headers + total headers for each round
   head.innerHTML = '';
 
-  const headerRow = document.createElement('tr');
+  // Row 1: Round labels
+  const headerRow1 = document.createElement('tr');
 
-  const teamHeader = document.createElement('th');
-  teamHeader.textContent = 'КОМАНДА';
-  headerRow.appendChild(teamHeader);
+  const teamHeader1 = document.createElement('th');
+  teamHeader1.textContent = 'КОМАНДА';
+  teamHeader1.classList.add('team-header');
+  teamHeader1.rowSpan = 2; // spans both header rows
+  headerRow1.appendChild(teamHeader1);
 
-  questions.forEach(question => {
-    const th = document.createElement('th');
+  for (const round of rounds) {
+    const questions = questionsByRound.get(round.number) || [];
+    const span = questions.length + 1; // questions + total
 
-    th.textContent =
-      `Q${question.questionNumber}`;
+    const roundLabelTh = document.createElement('th');
+    roundLabelTh.textContent = `ТУР ${round.number}`;
+    roundLabelTh.classList.add('round-label-header');
+    roundLabelTh.colSpan = span;
+    headerRow1.appendChild(roundLabelTh);
+  }
 
-    headerRow.appendChild(th);
-  });
+  head.appendChild(headerRow1);
 
-  // Add total column header
-  const totalTh = document.createElement('th');
-  totalTh.textContent = 'ИТОГО';
-  headerRow.appendChild(totalTh);
+  // Row 2: Question headers + total headers
+  const headerRow2 = document.createElement('tr');
 
-  head.appendChild(headerRow);
+  for (const round of rounds) {
+    const questions = questionsByRound.get(round.number) || [];
+
+    for (const question of questions) {
+      const th = document.createElement('th');
+      th.textContent = `Q${question.questionNumber}`;
+      th.classList.add('question-header');
+      headerRow2.appendChild(th);
+    }
+
+    // Total header
+    const totalTh = document.createElement('th');
+    totalTh.textContent = 'ИТОГО';
+    totalTh.classList.add('total-header');
+    headerRow2.appendChild(totalTh);
+  }
+
+  head.appendChild(headerRow2);
 
   body.innerHTML = '';
 
   if (!allTeams.length) {
-    body.innerHTML =
-      `<tr><td colspan="${questions.length + 2}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
-
+    body.innerHTML = `<tr><td colspan="${1 + totalDataCols}" class="empty-cell">НЕТ КОМАНД</td></tr>`;
     return;
   }
 
-  if (!questions.length) {
-    body.innerHTML =
-      '<tr><td class="empty-cell">НЕТ ВОПРОСОВ В ЭТОМ ТУРЕ</td></tr>';
+  // Check if any round has questions
+  let hasAnyQuestions = false;
+  for (const round of rounds) {
+    const questions = questionsByRound.get(round.number) || [];
+    if (questions.length > 0) {
+      hasAnyQuestions = true;
+      break;
+    }
+  }
 
+  if (!hasAnyQuestions) {
+    body.innerHTML = `<tr><td colspan="${1 + totalDataCols}" class="empty-cell">НЕТ ВОПРОСОВ В ТУРАХ</td></tr>`;
     return;
   }
 
@@ -397,59 +427,60 @@ function renderRoundResults() {
     }
 
     const teamCell = document.createElement('td');
-
     teamCell.className = 'team-cell';
     teamCell.textContent = player.nickname;
-
     row.appendChild(teamCell);
 
-    // Calculate total correct answers for this player
-    let totalCorrect = 0;
+    // For each round, render questions + total
+    for (const round of rounds) {
+      const questions = questionsByRound.get(round.number) || [];
+      let roundTotalCorrect = 0;
 
-    for (const question of questions) {
-      const td = document.createElement('td');
+      for (const question of questions) {
+        const td = document.createElement('td');
 
-      // For placeholder teams, there's no token, so no answer can exist
-      let answerResult = null;
-      if (!isPlaceholder(player) && player.token) {
-        const questionResult = findQuestionResult(
-          question.index,
-          results
-        );
-        answerResult = answerForToken(questionResult, player.token);
+        // For placeholder teams, there's no token, so no answer can exist
+        let answerResult = null;
+        if (!isPlaceholder(player) && player.token) {
+          const questionResult = findQuestionResult(
+            question.index,
+            results
+          );
+          answerResult = answerForToken(questionResult, player.token);
+        }
+
+        const correct = !!answerResult?.correct;
+
+        td.className = 'round-answer-cell';
+
+        // Show 1 if correct, 0 if not
+        if (correct) {
+          td.textContent = '1';
+          td.classList.add('correct');
+          roundTotalCorrect++;
+        } else {
+          td.textContent = '0';
+          td.classList.add('empty');
+        }
+
+        // No click handler for grading — this is read-only
+
+        row.appendChild(td);
       }
 
-      const correct = !!answerResult?.correct;
-
-      td.className = 'round-answer-cell';
-
-      // Show 1 if correct, 0 if not
-      if (correct) {
-        td.textContent = '1';
-        td.classList.add('correct');
-        totalCorrect++;
+      // Add total cell for this round
+      const totalTd = document.createElement('td');
+      totalTd.textContent = String(roundTotalCorrect);
+      totalTd.className = 'round-answer-cell total-cell';
+      // Highlight total if any correct answers
+      if (roundTotalCorrect > 0) {
+        totalTd.classList.add('correct');
       } else {
-        td.textContent = '0';
-        td.classList.add('empty');
+        totalTd.classList.add('empty');
       }
 
-      // No click handler for grading — this is read-only
-
-      row.appendChild(td);
+      row.appendChild(totalTd);
     }
-
-    // Add total cell
-    const totalTd = document.createElement('td');
-    totalTd.textContent = String(totalCorrect);
-    totalTd.className = 'round-answer-cell';
-    // Highlight total if any correct answers
-    if (totalCorrect > 0) {
-      totalTd.classList.add('correct');
-    } else {
-      totalTd.classList.add('empty');
-    }
-
-    row.appendChild(totalTd);
 
     body.appendChild(row);
   }
