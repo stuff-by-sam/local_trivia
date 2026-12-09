@@ -157,9 +157,10 @@
   z-index: 4;
 }
 
-/* Summary table (ИТОГ tab) — simple team list, no horizontal scroll needed */
+/* Summary table (ИТОГ tab) — simple team list, columns scroll together */
 .summary-table {
-  width: 100%;
+  width: auto;
+  min-width: auto;
   border-collapse: separate;
   border-spacing: 0;
   font-family: var(--font-ui);
@@ -187,7 +188,9 @@
 
 .summary-table th:first-child,
 .summary-table td:first-child {
-  min-width: 140px;
+  min-width: 100px;
+  max-width: 120px;
+  width: 100px;
   text-align: left;
   background: var(--bg-panel);
   background-color: var(--bg-panel);
@@ -231,13 +234,14 @@
   color: var(--c-text);
   font-size: 10px;
   font-weight: bold;
-  max-width: 200px;
+  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 /* Summary table headers and cells */
-.summary-table th.round-total-header {
+.summary-table th.round-total-header,
+.summary-table .round-total-header {
   background: var(--bg-panel);
   color: var(--c-amber);
   font-size: 9px;
