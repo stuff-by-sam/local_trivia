@@ -2083,7 +2083,7 @@ input[type="color"] {
 
   color: var(--c-dim);
 
-  cursor: default;
+  cursor: pointer;
 
 }
 
@@ -2091,9 +2091,9 @@ input[type="color"] {
 
 .round-results-table .round-answer-cell.empty:hover {
 
-  background: transparent;
+  background: rgba(var(--c-green-rgb), .1);
 
-  color: var(--c-dim);
+  color: var(--c-text-bright);
 
 }
 

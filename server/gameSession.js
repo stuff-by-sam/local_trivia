@@ -1218,10 +1218,12 @@ class GameSession {
       return false;
     }
 
-    const result = results.get(token);
+    let result = results.get(token);
 
-    if (!result || !String(result.answer ?? '').trim()) {
-      return false;
+    // If no result yet, create one — admin can mark empty answer as correct
+    if (!result) {
+      result = { answer: '', correct: false };
+      results.set(token, result);
     }
 
     // Toggle the mark: first click awards one point, second click removes it.

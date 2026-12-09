@@ -1152,7 +1152,12 @@ function renderRoundResults() {
 
       if (!answerResult || !String(answer).trim()) {
         td.classList.add('empty');
-        td.textContent = isPlaceholder(player) ? '—' : '—';
+        td.textContent = '—';
+        if (!isPlaceholder(player)) {
+          td.title = correct
+            ? 'ПРАВИЛЬНО · НАЖМИТЕ, ЧТОБЫ УБРАТЬ +1'
+            : 'ПУСТОЙ ОТВЕТ · НАЖМИТЕ, ЧТОБЫ НАЧИСЛИТЬ +1';
+        }
       } else {
         td.textContent = String(answer);
         td.title = correct
@@ -1160,7 +1165,7 @@ function renderRoundResults() {
           : 'НАЖМИТЕ, ЧТОБЫ НАЧИСЛИТЬ +1';
       }
 
-      if (answerResult && !isPlaceholder(player) && player.token) {
+      if (!isPlaceholder(player) && player.token) {
         td.addEventListener('click', () => {
           socket.emit('host:gradeFreeAnswer', {
             questionIndex: question.index,
