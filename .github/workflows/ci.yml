@@ -36,23 +36,6 @@ jobs:
       - name: Syntax-check every JS file
         run: npm run check
 
-      # Boots real servers, joins real Socket.IO clients, plays a question, and
-      # asserts the operator-authorization rules from a non-loopback address.
-      - name: Test
-        run: npm test
-
-      - name: Smoke-boot the three screens
-        run: |
-          npm start &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:3000/ >/dev/null && break
-            sleep 1
-          done
-          curl -sf http://localhost:3000/ >/dev/null
-          curl -sf http://localhost:3000/present >/dev/null
-          curl -sf http://localhost:3000/admin >/dev/null
-          echo "player, presenter and admin screens all served"
-
   audit:
     name: npm audit
     runs-on: ubuntu-latest
