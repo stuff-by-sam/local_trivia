@@ -173,7 +173,7 @@ function opControls(s) {
       // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
       const freeRounds = s.freeAnswerGame?.rounds || [];
       const configRounds = (s.rounds || []).map((count, i) => ({
-        number: i + 1,
+        number: i,
         count
       }));
       const rounds = freeRounds.length ? freeRounds : configRounds;
@@ -486,7 +486,7 @@ function copyRoundsFromServer() {
   const freeGame = sync?.freeAnswerGame;
   const freeRoundsFromGame = freeGame?.rounds || [];
   const configRounds = (sync?.rounds || []).map((count, i) => ({
-    number: i + 1,
+    number: i,
     count
   }));
   const roundsToCopy = freeRoundsFromGame.length ? freeRoundsFromGame : configRounds;
@@ -580,20 +580,20 @@ function renderFreeRounds() {
 
 
 function renumberRound(round) {
-  round.number = Number(round.number) || 1;
+  round.number = Number(round.number) || 0;
 }
 
 
 function renumberRounds() {
   freeRounds.forEach((round, index) => {
-    round.number = index + 1;
+    round.number = index;
   });
 }
 
 
 $('free-add-round').addEventListener('click', () => {
   freeRounds.push({
-    number: freeRounds.length + 1,
+    number: freeRounds.length,
     count: 1
   });
 
@@ -893,7 +893,7 @@ function flattenQuestions() {
   // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
   const freeRounds = sync?.freeAnswerGame?.rounds || [];
   const configRounds = (sync?.rounds || []).map((count, i) => ({
-    number: i + 1,
+    number: i,
     questions: Array.from({ length: count }, (_, q) => ({ number: q + 1 }))
   }));
   const rounds = freeRounds.length ? freeRounds : configRounds;
@@ -950,7 +950,7 @@ function populateResultsRoundSelect() {
   // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
   const freeRounds = sync.freeAnswerGame?.rounds || [];
   const configRounds = (sync.rounds || []).map((count, i) => ({
-    number: i + 1,
+    number: i,
     count
   }));
   const rounds = freeRounds.length ? freeRounds : configRounds;
@@ -1044,7 +1044,7 @@ function renderRoundResults() {
   // Use freeAnswerGame rounds if configured, otherwise fall back to config rounds
   const freeRounds = sync.freeAnswerGame?.rounds || [];
   const configRounds = (sync.rounds || []).map((count, i) => ({
-    number: i + 1,
+    number: i,
     count
   }));
   const rounds = freeRounds.length ? freeRounds : configRounds;

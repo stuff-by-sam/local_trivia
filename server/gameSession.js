@@ -156,7 +156,7 @@ class GameSession {
         (_, questionIndex) => ({ number: questionIndex + 1 })
       );
       return {
-        number: roundIndex + 1,
+        number: roundIndex,
         questions
       };
     });
@@ -216,7 +216,7 @@ class GameSession {
           number:
             Number.isInteger(round.number)
               ? round.number
-              : roundIndex + 1,
+              : roundIndex,
 
           // A round now only carries a question count. The type of each
           // question (normal/blitz/duplet) is chosen by the operator at

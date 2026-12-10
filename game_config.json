@@ -29,7 +29,7 @@
       "pin": "6661"
     }
   ],
-  "rounds": [12, 12, 12],
+  "rounds": [3, 12, 12, 12],
   "presenter": {
     "accent": "#ffffff",
     "bankName": "МАРАФОН ПО КВРМ"
